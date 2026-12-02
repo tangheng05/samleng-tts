@@ -30,9 +30,27 @@ def carried(w: torch.Tensor) -> torch.Tensor:
     return torch.diff(total, dim=-1, prepend=torch.zeros_like(total[..., :1]))
 
 
-def carry_durations(model) -> None:
-    """Make model.inference use carried() durations instead of rounding every token up."""
+QUIET = set(" .,!?។៕៖")
+
+
+def edge_factors(chars: list[str], factor: float, n: int) -> list[float]:
+    """Duration multipliers that slow the first and last n spoken characters (and blanks between them)."""
+    spoken = [i for i, c in enumerate(chars) if c not in QUIET and c != "<BLNK>"]
+    out = [1.0] * len(chars)
+    if factor == 1.0 or n <= 0 or not spoken:
+        return out
+    head, tail = spoken[:n][-1], spoken[-n:][0]
+    for i in range(spoken[0], head + 1):
+        out[i] = factor
+    for i in range(tail, spoken[-1] + 1):
+        out[i] = factor
+    return out
+
+
+def hook_durations(model, carry: bool, edge: float, edge_chars: int) -> None:
+    """Make model.inference use our own frame counts: carried rounding and/or slower sentence edges."""
     infer = model.inference
+    chars = model.tokenizer.characters
 
     @torch.inference_mode()
     def inference(x, aux_input=None):
@@ -52,7 +70,16 @@ def carry_durations(model) -> None:
             else:
                 logw = model.duration_predictor(h, x_mask, g=g_dp)
             w = torch.exp(logw) * x_mask * model.length_scale
-            aux["durations"] = carried(w).squeeze(0)
+            if edge != 1.0:
+                ids = x[0].tolist()
+                names = [
+                    "<BLNK>" if i == chars.blank_id else chars.id_to_char(i)
+                    for i in ids
+                ]
+                w = w * torch.tensor(
+                    edge_factors(names, edge, edge_chars), dtype=w.dtype
+                )
+            aux["durations"] = (carried(w) if carry else w).squeeze(0)
         return infer(x, aux)
 
     model.inference = inference
@@ -84,6 +111,13 @@ def main() -> None:
         default="ceil",
         help="frames per token: round each up (Coqui) or round the running total",
     )
+    ap.add_argument(
+        "--edge-slow",
+        type=float,
+        default=1.0,
+        help="slow the first and last --edge-chars spoken characters by this factor",
+    )
+    ap.add_argument("--edge-chars", type=int, default=4)
     args = ap.parse_args()
 
     ckpt = args.checkpoint or hf_hub_download(REPO, "best_model.pth", revision=REV)
@@ -93,8 +127,10 @@ def main() -> None:
     model.length_scale = args.length_scale
     model.inference_noise_scale = args.noise_scale
     model.inference_noise_scale_dp = args.noise_scale_dp
-    if args.durations == "carry":
-        carry_durations(model)
+    if args.durations == "carry" or args.edge_slow != 1.0:
+        hook_durations(
+            model, args.durations == "carry", args.edge_slow, args.edge_chars
+        )
     sr = synth.output_sample_rate
 
     out_dir = Path(args.out_dir)
