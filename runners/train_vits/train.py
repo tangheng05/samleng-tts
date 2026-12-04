@@ -47,7 +47,10 @@ class DeviceAwareTrainer(Trainer):
         return out
 
 
-def manifest_formatter(limit: int | None):
+def manifest_formatter(limit: int | None, phonemes: bool = False):
+    if phonemes:
+        from phon import to_codes
+
     def fmt(root_path, meta_file, **kwargs):
         samples = []
         with open(Path(root_path) / meta_file, encoding="utf-8") as f:
@@ -57,7 +60,7 @@ def manifest_formatter(limit: int | None):
                 continue
             samples.append(
                 {
-                    "text": r["text"],
+                    "text": to_codes(r["text"]) if phonemes else r["text"],
                     "audio_file": r["audio"],
                     "speaker_name": r.get("speaker", "spk"),
                     "root_path": str(Path(r["audio"]).parent),
@@ -110,6 +113,11 @@ def main() -> None:
         action="store_true",
         help="train the first and last frames of each clip as often as the middle ones",
     )
+    ap.add_argument(
+        "--phonemes",
+        action="store_true",
+        help="train on one symbol per phoneme (phon.py) instead of spelling",
+    )
     args = ap.parse_args()
     if args.even_slices:
         vits_module.rand_segments = even_rand_segments
@@ -139,7 +147,7 @@ def main() -> None:
         config,
         eval_split=True,
         eval_split_size=config.eval_split_size,
-        formatter=manifest_formatter(args.limit),
+        formatter=manifest_formatter(args.limit, args.phonemes),
     )
     # A clip can have two rows (English in both scripts): keep held-out audio out of training.
     held = {s["audio_file"] for s in evals}

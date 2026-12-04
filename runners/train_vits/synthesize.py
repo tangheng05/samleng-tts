@@ -118,6 +118,11 @@ def main() -> None:
         help="slow the first and last --edge-chars spoken characters by this factor",
     )
     ap.add_argument("--edge-chars", type=int, default=4)
+    ap.add_argument(
+        "--phonemes",
+        action="store_true",
+        help="read one symbol per phoneme (models trained with train.py --phonemes)",
+    )
     args = ap.parse_args()
 
     ckpt = args.checkpoint or hf_hub_download(REPO, "best_model.pth", revision=REV)
@@ -133,6 +138,9 @@ def main() -> None:
         )
     sr = synth.output_sample_rate
 
+    speak = str
+    if args.phonemes:
+        from phon import to_codes as speak
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     with open(args.manifest, encoding="utf-8") as f:
@@ -142,7 +150,7 @@ def main() -> None:
             torch.manual_seed(args.seed)
             t = time.time()
             wav = np.asarray(
-                synth.tts(it["text"], split_sentences=False), dtype=np.float32
+                synth.tts(speak(it["text"]), split_sentences=False), dtype=np.float32
             )
             gen = time.time() - t
             path = out_dir / f"{it['id']}.wav"

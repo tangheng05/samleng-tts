@@ -6,6 +6,7 @@ dependencies = [
     "accelerate==1.15.0",
     "coqui-tts[codec]==0.28.0",
     "huggingface-hub>=0.30",
+    "khmerphonemizer==0.0.3",
     "six==1.17.0",
     "soundfile>=0.14.0",
     "torch==2.15.0",

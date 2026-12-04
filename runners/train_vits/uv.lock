@@ -651,6 +651,31 @@ wheels = [
 ]
 
 [[package]]
+name = "khmercut"
+version = "0.2.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "python-crfsuite" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/09/0a/e1f08e2fc39586b67bed0c5776caccf31e184c25e11e6f794e943cc7ee5b/khmercut-0.2.0.tar.gz", hash = "sha256:6b0f07b898559ce74fd4e8adc12092c80cabe4d9fb69d7a52c01a5b84465daf6", size = 7810085, upload-time = "2026-08-14T11:44:19.153Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/1d/51/a999684cb54951c7798f2ac863940b31c2a1989ebc8105ef9bd38ebb3245/khmercut-0.2.0-py3-none-any.whl", hash = "sha256:d92123f4d682ed976d3b5cb4491af8d753ded4f404493166cdd5f527771eac80", size = 7817980, upload-time = "2026-08-14T11:44:12.918Z" },
+]
+
+[[package]]
+name = "khmerphonemizer"
+version = "0.0.3"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "khmercut" },
+    { name = "sosap" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/be/00/6a46e4e0a9ceca4aa8701f8fdf97f1d35a18a14b5e76b557150c832fa3b8/khmerphonemizer-0.0.3.tar.gz", hash = "sha256:0b0a5b1ec4e7d78986dde7960085ca0101c4830c945bb6bece6807dea1d6a9e9", size = 11076265, upload-time = "2023-12-19T09:38:15.077Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/17/8c/ab921d5733033871952c569f33f80b366190ce4ced158240ac91c8fc6abe/khmerphonemizer-0.0.3-py3-none-any.whl", hash = "sha256:82441879e01c9d52671f806725b0ba53770bfaef9e7352df44d3efc01eda3588", size = 11164525, upload-time = "2023-12-19T09:38:08.493Z" },
+]
+
+[[package]]
 name = "kiwisolver"
 version = "1.5.1"
 source = { registry = "https://pypi.org/simple" }
@@ -1272,6 +1297,21 @@ wheels = [
 ]
 
 [[package]]
+name = "python-crfsuite"
+version = "0.9.12"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/b6/bb/946c0f96b4d3f7916f0558e19245d2248caebb3f470bcffae8fbf8d862e9/python_crfsuite-0.9.12.tar.gz", hash = "sha256:db37fccc3bd8f0c49c28a7697ca79c89d67b3fd5bf119122866169240ac4c480", size = 488298, upload-time = "2025-12-23T19:07:21.423Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/2d/c1/74843c44bbb7b047669be31da0fd9bb199ce679c789d6f1d21390ad07606/python_crfsuite-0.9.12-cp311-cp311-macosx_11_0_arm64.whl", hash = "sha256:9b7cd1f10ae5b6f13dac6e0a20456c28c3450bc86f5cf4b41a11250b2b4fc269", size = 319275, upload-time = "2025-12-23T19:06:31.361Z" },
+    { url = "https://files.pythonhosted.org/packages/75/6a/21ece1901eb55b41839057eac982058a5bb270c5b73d7269564f3c8108e7/python_crfsuite-0.9.12-cp311-cp311-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:41cc55053799d6eac13d496f1bd9c28a73d39c99eb194f37e356bd557bcca3fe", size = 1229940, upload-time = "2025-12-23T19:06:32.757Z" },
+    { url = "https://files.pythonhosted.org/packages/18/88/6152166516a59534d54ff4fba0a2d225a49aa7b9ee16c4017be34f32355f/python_crfsuite-0.9.12-cp311-cp311-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:5cd2b153bed935e4d6bd37d35f8cba9fcb73c01b539bbb63153589a10ac9fc6f", size = 1261888, upload-time = "2025-12-23T19:06:34.45Z" },
+    { url = "https://files.pythonhosted.org/packages/ba/56/9f0e56eaef64ba4097fbf2791bf8351912b10aa1c09845a1ee919e9add6e/python_crfsuite-0.9.12-cp311-cp311-musllinux_1_2_aarch64.whl", hash = "sha256:bb114a6c22c0df7c6a78921d1f0ef913116fc5486adca9a96e76f47ce2755311", size = 2192258, upload-time = "2025-12-23T19:06:36.173Z" },
+    { url = "https://files.pythonhosted.org/packages/68/77/acd6926f67fbc97abf6e30e322ffd674c1ad213ed28bf9434cdf6c97bd7e/python_crfsuite-0.9.12-cp311-cp311-musllinux_1_2_x86_64.whl", hash = "sha256:aec187fb28550b5a1611152011bf9d36797b26b5fca88278d9dbd40d9ac941c1", size = 2286268, upload-time = "2025-12-23T19:06:37.549Z" },
+    { url = "https://files.pythonhosted.org/packages/3c/ee/05471f22bc17dfb0f719886f10102c30b5fc8bc7fff5c0d57f72e6e2d769/python_crfsuite-0.9.12-cp311-cp311-win32.whl", hash = "sha256:0bc929cbfe88b775361feba36f9632170d411a3a3a1e31d53e3a07452bb54588", size = 282960, upload-time = "2025-12-23T19:06:38.599Z" },
+    { url = "https://files.pythonhosted.org/packages/73/60/c19773826d2c9ac26bd82af6e411cf596c7a62a8c8953704634e7b34a602/python_crfsuite-0.9.12-cp311-cp311-win_amd64.whl", hash = "sha256:3b646fe2ea2c172c1823272107039ac4d00aeea81acaf0253f5c16beb64926b0", size = 303261, upload-time = "2025-12-23T19:06:40.06Z" },
+]
+
+[[package]]
 name = "python-dateutil"
 version = "4.0.0"
 source = { registry = "https://pypi.org/simple" }
@@ -1385,6 +1425,7 @@ dependencies = [
     { name = "accelerate" },
     { name = "coqui-tts", extra = ["codec"] },
     { name = "huggingface-hub" },
+    { name = "khmerphonemizer" },
     { name = "six" },
     { name = "soundfile" },
     { name = "torch" },
@@ -1396,6 +1437,7 @@ requires-dist = [
     { name = "accelerate", specifier = "==1.15.0" },
     { name = "coqui-tts", extras = ["codec"], specifier = "==0.28.0" },
     { name = "huggingface-hub", specifier = ">=0.30" },
+    { name = "khmerphonemizer", specifier = "==0.0.3" },
     { name = "six", specifier = "==1.17.0" },
     { name = "soundfile", specifier = ">=0.14.0" },
     { name = "torch", specifier = "==2.15.0" },
@@ -1469,6 +1511,20 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/94/e7/b2c673351809dca68a0e064b6af791aa332cf192da575fd474ed7d6f16a2/six-1.17.0.tar.gz", hash = "sha256:ff70335d468e7eb6ec65b95b99d3a2836546063f63acc5171de367e834932a81", size = 34031, upload-time = "2024-12-04T17:35:28.174Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/b7/ce/149a00dd41f10bc29e5921b496af8b574d8413afcd5e30dfa0ed46c2cc5e/six-1.17.0-py2.py3-none-any.whl", hash = "sha256:4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274", size = 11050, upload-time = "2024-12-04T17:35:26.475Z" },
+]
+
+[[package]]
+name = "sosap"
+version = "0.4.3"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/01/94/a221bf817f7f597f56134b05c936b6b1673bdef150ef65a8da4d5d9fa2b4/sosap-0.4.3.tar.gz", hash = "sha256:b848c6b532473aefaf32eede69b6d2032de484511ff34c2cba0413465f3d9de9", size = 16059, upload-time = "2026-04-25T02:51:46.046Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/3d/83/3f319ef9105a21871b1cfca42c9cff095057eff3d78f398600044e87ed67/sosap-0.4.3-cp311-cp311-macosx_11_0_arm64.whl", hash = "sha256:f429ec14c45707e97612f8d6495987a17ce710fcc7c330fd611066445ebad05a", size = 347922, upload-time = "2026-04-25T02:51:10.348Z" },
+    { url = "https://files.pythonhosted.org/packages/75/36/c256139610b1f15946478bc8cd257c91f3acb6598110bc101d74fd5b7008/sosap-0.4.3-cp311-cp311-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:6fa6d2eb312f13a98257bfa8eb3abe267fdf80eb29c433f6fe87969bda2cc14f", size = 371066, upload-time = "2026-04-25T02:51:12.072Z" },
+    { url = "https://files.pythonhosted.org/packages/a9/15/820f3d9370371d57f4fd4ec215b539b5c8cfe76a05af43300aed48c3c530/sosap-0.4.3-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:48b501703d7b9bc5598e8b684fa90c8fb5c7a747512e74268f1030bf75d70fff", size = 391302, upload-time = "2026-04-25T02:51:13.708Z" },
+    { url = "https://files.pythonhosted.org/packages/55/d6/c23a40be3d5ba5970d86da4c92cacec3079f000b7806834ec03ef7e8d9fe/sosap-0.4.3-cp311-cp311-musllinux_1_2_aarch64.whl", hash = "sha256:1d113a3a5bc52ca488ce2f011dfb8dd4a14af9ce3bf39d3ccd007d12baeab75d", size = 546892, upload-time = "2026-04-25T02:51:15.125Z" },
+    { url = "https://files.pythonhosted.org/packages/b5/f3/b3727f5a8b22883c0e6a0a723e4873064c50c87fab1873322c4a854b89ae/sosap-0.4.3-cp311-cp311-musllinux_1_2_x86_64.whl", hash = "sha256:496152cfe337b42a4ca656f2c60ea7f158bdda829859998ff0552bedeaa988fa", size = 594600, upload-time = "2026-04-25T02:51:16.514Z" },
+    { url = "https://files.pythonhosted.org/packages/30/b6/8d6f5e1508241e9a210b329eecab2f7cb1330bce0d2b7b97f1891d4862d5/sosap-0.4.3-cp311-cp311-win_amd64.whl", hash = "sha256:25434b320a3f64b06a6209485928d17a4f1c6fe48db0710faddee6e5f4968561", size = 285583, upload-time = "2026-04-25T02:51:18.091Z" },
 ]
 
 [[package]]

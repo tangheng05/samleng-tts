@@ -13,11 +13,12 @@ mkdir -p $OUT outputs/logs
 N=$(wc -l < $OUT/manifest.jsonl)
 EPOCHS=$(( ((TARGET + 2000) * 16 + N - 101) / (N - 100) ))
 print -r -- "$NAME: rows $N, epochs $EPOCHS, options: $*"
-pgrep -f "watch_run.sh $OUT" >/dev/null || nohup /bin/zsh ops/watch_run.sh $OUT --voice teacher_calm/0 --pace 0.7 --both "--synth=--noise-scale-dp 0 --length-scale 1.2" >> outputs/logs/watch_$NAME.log 2>&1 < /dev/null &
+PH=${(M)@:#--phonemes}
+pgrep -f "watch_run.sh $OUT" >/dev/null || nohup /bin/zsh ops/watch_run.sh $OUT --voice teacher_calm/0 --pace 0.7 --both "--synth=--noise-scale-dp 0 --length-scale 1.2${PH:+ --phonemes}" >> outputs/logs/watch_$NAME.log 2>&1 < /dev/null &
 cd runners/train_vits
 RUN=$(ls -td ../../$OUT/*/(N) | while read d; do ls $d/checkpoint_*.pth >/dev/null 2>&1 && { print ${d%/}; break }; done)
 if [[ -n $RUN ]]; then
-  uv run python train.py ../../$OUT/manifest.jsonl ../../$OUT --continue-run $RUN --device mps --epochs $EPOCHS --save-step 1000 --workers 4 --eval-workers 0 ${(M)@:#--even-slices}
+  uv run python train.py ../../$OUT/manifest.jsonl ../../$OUT --continue-run $RUN --device mps --epochs $EPOCHS --save-step 1000 --workers 4 --eval-workers 0 ${(M)@:#--(even-slices|phonemes)}
 else
   uv run python train.py ../../$OUT/manifest.jsonl ../../$OUT --device mps --batch-size 16 --epochs $EPOCHS --eval-clips 100 --save-step 1000 --workers 4 --eval-workers 0 "$@"
 fi
