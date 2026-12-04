@@ -18,7 +18,9 @@ from trainer import Trainer, TrainerArgs
 from TTS.tts.configs.shared_configs import BaseDatasetConfig
 from TTS.tts.configs.vits_config import VitsConfig
 from TTS.tts.datasets import load_tts_samples
+from TTS.tts.models import vits as vits_module
 from TTS.tts.models.vits import Vits
+from TTS.tts.utils.helpers import segment
 
 REPO = "sengtha/khmer-tts-female-v2"
 REV = "c6fde511a839c4f20cdce96e2a35735d493030d2"
@@ -103,7 +105,14 @@ def main() -> None:
         default=0,
         help="eval data loader processes (0 = load in the main process)",
     )
+    ap.add_argument(
+        "--even-slices",
+        action="store_true",
+        help="train the first and last frames of each clip as often as the middle ones",
+    )
     args = ap.parse_args()
+    if args.even_slices:
+        vits_module.rand_segments = even_rand_segments
 
     config = VitsConfig()
     if args.continue_run:
@@ -152,6 +161,29 @@ def main() -> None:
         targs, config, out, model=model, train_samples=train, eval_samples=evals
     )
     trainer.fit()
+
+
+def even_rand_segments(
+    x: torch.Tensor,
+    x_lengths: torch.Tensor,
+    segment_size: int = 4,
+    let_short_samples: bool = False,
+    pad_short: bool = False,
+):
+    """Coqui's rand_segments, but every frame lands in a slice equally often.
+
+    Uniform starts in [0, len - size] put frame 0 in a slice ~size times less often than a
+    middle frame; starting in [1 - size, len - 1] and clamping evens that out.
+    """
+    lengths = x_lengths.clone()
+    if let_short_samples:
+        lengths[lengths < segment_size] = segment_size
+    span = lengths + segment_size - 1
+    start = (torch.rand(lengths.shape, device=x.device) * span).long() - (
+        segment_size - 1
+    )
+    start = torch.minimum(start.clamp(min=0), lengths - segment_size)
+    return segment(x, start, segment_size, pad_short=pad_short), start
 
 
 def configure(config: VitsConfig, args: argparse.Namespace) -> None:
