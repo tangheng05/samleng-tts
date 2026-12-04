@@ -17,7 +17,7 @@ pgrep -f "watch_run.sh $OUT" >/dev/null || nohup /bin/zsh ops/watch_run.sh $OUT 
 cd runners/train_vits
 RUN=$(ls -td ../../$OUT/*/(N) | while read d; do ls $d/checkpoint_*.pth >/dev/null 2>&1 && { print ${d%/}; break }; done)
 if [[ -n $RUN ]]; then
-  uv run python train.py ../../$OUT/manifest.jsonl ../../$OUT --continue-run $RUN --device mps --epochs $EPOCHS --save-step 1000 --workers 4 --eval-workers 0
+  uv run python train.py ../../$OUT/manifest.jsonl ../../$OUT --continue-run $RUN --device mps --epochs $EPOCHS --save-step 1000 --workers 4 --eval-workers 0 ${(M)@:#--even-slices}
 else
   uv run python train.py ../../$OUT/manifest.jsonl ../../$OUT --device mps --batch-size 16 --epochs $EPOCHS --eval-clips 100 --save-step 1000 --workers 4 --eval-workers 0 "$@"
 fi
