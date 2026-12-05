@@ -6,6 +6,7 @@ uv run python scripts/distill_text.py --version v3   # v3: Khmer Wikipedia sente
 uv run python scripts/distill_text.py --version v5   # v5: conversation, maths, word drills
 uv run python scripts/distill_text.py --version v6   # v6: weak words, repeat sign, English
 uv run python scripts/distill_text.py --version v7   # v7: words common in real speech, rare in ours
+uv run python scripts/distill_text.py --version v8   # v8: approved English words seen at most twice
 Writes outputs/distill/<version>/tts_in.jsonl ({"id", "source", "text"}), ready for the VoxCPM2 runner.
 """
 
@@ -53,6 +54,7 @@ TEXTS = {
     ],
     # Everyday words common in real Khmer speech transcripts but rare in our training text.
     "v7": [("words_v7", "distill_words_v7.txt", "words7")],
+    "v8": [("mixed_v8", "distill_mixed_v8.txt", "mix8")],
 }
 
 
