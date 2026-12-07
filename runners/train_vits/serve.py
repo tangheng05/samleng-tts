@@ -1,0 +1,150 @@
+"""HTTP server for the AI tutor's read-aloud: POST /synthesize {"text", "language"} -> audio/wav.
+
+  uv run --with "tha>=0.1.4" python serve.py --checkpoint X.pth --config config.json [--port 8765]
+
+Text arrives raw (digits, symbols, emoji, list lines); the samleng front end spells it out.
+"""
+
+import argparse
+import io
+import json
+import re
+import sys
+import threading
+import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+import numpy as np
+import soundfile as sf
+import torch
+from TTS.utils.synthesizer import Synthesizer
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
+from samleng.text import join_khmer_words, khmer_script
+
+KHMER = re.compile(r"[ក-៿]")
+SENTENCE_END = re.compile(r"(?<=[។?!៕])\s*|\n+")
+LIST_MARK = re.compile(r"^\s*(?:[-•*]|\d+[.)])\s+", re.M)
+MINUS = re.compile(r"(?<=[\d០-៩])\s+-\s+(?=[\d០-៩])")
+EMOJI = re.compile(r"[\U0001F000-\U0001FAFF☀-➿️‍]")
+SYMBOLS = {
+    "+": " បូក ",
+    "−": " ដក ",
+    "×": " គុណ ",
+    "÷": " ចែក ",
+    "=": " ស្មើ ",
+    "<": " តូចជាង ",
+    ">": " ធំជាង ",
+}
+PAUSE_S = 0.2
+KEEP_S = 0.05
+
+
+def trim(wav: np.ndarray, sr: int) -> np.ndarray:
+    loud = np.flatnonzero(np.abs(wav) > 0.02)
+    if not len(loud):
+        return wav
+    keep = int(sr * KEEP_S)
+    return wav[max(0, loud[0] - keep) : loud[-1] + keep]
+
+
+def sentences(text: str) -> list[str]:
+    text = EMOJI.sub("", LIST_MARK.sub("", text))
+    text = MINUS.sub(" ដក ", text)
+    for sym, word in SYMBOLS.items():
+        text = text.replace(sym, word)
+    return [s.strip() for s in SENTENCE_END.split(text) if s and KHMER.search(s)]
+
+
+class Voice:
+    def __init__(
+        self,
+        checkpoint: str,
+        config: str,
+        length_scale: float,
+        threads: int,
+        noise_scale: float = 0.5,
+    ):
+        torch.set_num_threads(threads)
+        self.synth = Synthesizer(
+            tts_checkpoint=checkpoint, tts_config_path=config, use_cuda=False
+        )
+        model = self.synth.tts_model
+        model.length_scale = length_scale
+        model.inference_noise_scale = noise_scale
+        model.inference_noise_scale_dp = 0.0
+        self.sr = self.synth.output_sample_rate
+        self.lock = threading.Lock()
+
+    def wav(self, text: str) -> bytes:
+        gap = np.zeros(int(self.sr * PAUSE_S), dtype=np.float32)
+        parts = []
+        with self.lock:
+            for s in sentences(text):
+                torch.manual_seed(0)
+                wav = self.synth.tts(
+                    join_khmer_words(khmer_script(s)), split_sentences=False
+                )
+                parts += [trim(np.asarray(wav, dtype=np.float32), self.sr), gap]
+        buf = io.BytesIO()
+        sf.write(
+            buf, np.concatenate(parts or [gap]), self.sr, format="WAV", subtype="PCM_16"
+        )
+        return buf.getvalue()
+
+
+def handler(voice: Voice):
+    class Handler(BaseHTTPRequestHandler):
+        def reply(self, code: int, body: bytes, kind: str) -> None:
+            self.send_response(code)
+            self.send_header("Content-Type", kind)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def do_GET(self) -> None:
+            if self.path == "/health":
+                self.reply(200, b'{"ok": true}', "application/json")
+            else:
+                self.reply(404, b"not found", "text/plain")
+
+        def do_POST(self) -> None:
+            if self.path != "/synthesize":
+                return self.reply(404, b"not found", "text/plain")
+            try:
+                req = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+                text = str(req["text"])[:2000]
+            except (ValueError, KeyError, TypeError):
+                return self.reply(400, b"bad request", "text/plain")
+            if req.get("language") != "km" or not KHMER.search(text):
+                return self.reply(422, b"Khmer text only", "text/plain")
+            t = time.time()
+            body = voice.wav(text)
+            print(
+                f"{len(text)} chars -> {len(body) / 2 / voice.sr:.1f}s audio in {time.time() - t:.2f}s",
+                flush=True,
+            )
+            self.reply(200, body, "audio/wav")
+
+    return Handler
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--checkpoint", required=True)
+    ap.add_argument("--config", required=True)
+    ap.add_argument("--port", type=int, default=8765)
+    ap.add_argument("--length-scale", type=float, default=1.05)
+    ap.add_argument("--threads", type=int, default=4)
+    ap.add_argument("--noise-scale", type=float, default=0.5)
+    args = ap.parse_args()
+    voice = Voice(
+        args.checkpoint, args.config, args.length_scale, args.threads, args.noise_scale
+    )
+    print(f"listening on 127.0.0.1:{args.port}", flush=True)
+    ThreadingHTTPServer(("127.0.0.1", args.port), handler(voice)).serve_forever()
+
+
+if __name__ == "__main__":
+    main()
