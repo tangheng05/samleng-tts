@@ -1,4 +1,11 @@
-from samleng.text import EN_KM, expand_acronyms, train_words, transliterate, verbalize
+from samleng.text import (
+    EN_KM,
+    expand_acronyms,
+    join_khmer_words,
+    train_words,
+    transliterate,
+    verbalize,
+)
 
 
 def test_khmer_digits_are_spelled_out():
@@ -172,3 +179,8 @@ def test_written_dates_get_month_and_year_words():
     assert verbalize("10 ធ្នូ 1896") == verbalize("ថ្ងៃទី 10 ខែធ្នូ ឆ្នាំ 1896")
     assert verbalize("នៅថ្ងៃទី១៥ មករា ២០២៤") == "នៅថ្ងៃទីដប់ប្រាំ ខែមករា ឆ្នាំ ពីរពាន់ម្ភៃបួន"
     assert verbalize("ថ្ងៃទី 7 ខែមករា") == "ថ្ងៃទី ប្រាំពីរ ខែមករា"
+
+
+def test_join_khmer_words_keeps_breaks_after_punctuation():
+    assert join_khmer_words("មិនទាន់ ត្រូវទេ កូន។ សាក បូក") == "មិនទាន់ត្រូវទេកូន។ សាកបូក"
+    assert join_khmer_words("លេខ 5 និង ATM") == "លេខ 5 និង ATM"

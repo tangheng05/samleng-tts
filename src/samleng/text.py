@@ -296,6 +296,14 @@ def khmer_script(text: str) -> str:
     return transliterate(expand_acronyms(verbalize(text)), words)
 
 
+_WORD_SPACE = re.compile(r"(?<=[\u1780-\u17d3\u17dd]) +(?=[\u1780-\u17d3\u17dd])")
+
+
+def join_khmer_words(text: str) -> str:
+    """Drop spaces between Khmer words: the student reads every space as a pause."""
+    return _WORD_SPACE.sub("", text)
+
+
 _UNITS = {"សូន្យ": 0, "មួយ": 1, "ពីរ": 2, "បី": 3, "បួន": 4, "ប្រាំ": 5, "ដប់": 10}
 _TENS = {
     "ម្ភៃ": 20,
