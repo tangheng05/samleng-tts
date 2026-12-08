@@ -61,6 +61,8 @@ TEXTS = {
     "v9": [("tutor_v9", "distill_tutor_v9.txt", "tut9")],
     # Maths tutoring: place value (ខ្ទង់), carrying (ត្រា), ឥឡូវ + verb, ត្រឹមហ្នឹង, បូក/ដក.
     "v10": [("math_v10", "distill_tutor_math_v10.txt", "math10")],
+    # Words the owner heard said unclearly (ក្រដាស, ឫសការ៉េ…) + maths questions starting with ពីរ.
+    "v11": [("hard_v11", "distill_hard_v11.txt", "hard11")],
 }
 
 
