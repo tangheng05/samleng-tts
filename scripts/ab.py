@@ -11,20 +11,22 @@ reported and left out of the CMOS.
 
 import argparse
 import contextlib
+import json
 import webbrowser
 from http.server import ThreadingHTTPServer
 from pathlib import Path
 
 import pandas as pd
 
-from samleng.bench import load_bench
+from samleng.bench import Item, load_bench
 from samleng.mos import build_pairs, careless_raters, load_ratings, summarize_ccr
 from samleng.paths import OUTPUT_DIR, ROOT
 from samleng.rating_server import ab_handler
 
 PROTOCOL = """\
-- Paired comparison, ITU-T P.800 CCR scale (-3 much worse .. +3 much better), "second vs first";
-  sides shuffled per pair, both clips must be played to the end before answering.
+- Paired comparison stored on the ITU-T P.800 CCR scale as "second vs first" (studies since
+  2026-12-08 offer -2..+2: much/slightly better either way, or about the same); sides shuffled
+  per pair, both clips must be played to the end before answering.
 - CMOS = mean of per-sentence means of (A minus B); ci95 is a t-interval over sentences;
   p is a Wilcoxon signed-rank test of CMOS = 0.
 - Attention checks: pairs of an identical clip; raters with mean |score| > 1 on them are excluded.
@@ -75,6 +77,12 @@ def main() -> None:
     serve.add_argument(
         "--ids", help="file with one sentence id per line (replaces --category)"
     )
+    serve.add_argument(
+        "--items",
+        help="JSONL of {id, text} to rate instead of the bench (e.g. tutor lines)",
+    )
+    serve.add_argument("--question-km", help="what raters judge, shown on the page")
+    serve.add_argument("--question-en")
     serve.add_argument("--a", action="append", required=True, metavar="LABEL=DIR")
     serve.add_argument("--b", action="append", required=True, metavar="LABEL=DIR")
     serve.add_argument("--checks", type=int, default=4)
@@ -92,11 +100,18 @@ def main() -> None:
 
     if len(args.a) != len(args.b):
         raise SystemExit("give one --b for each --a")
-    items = load_bench(args.bench)
+    if args.items:
+        rows = Path(args.items).read_text(encoding="utf-8").splitlines()
+        items = [
+            Item(r["id"], "tutor", r["text"])
+            for r in map(json.loads, filter(None, rows))
+        ]
+    else:
+        items = load_bench(args.bench)
     if args.ids:
         keep = set(Path(args.ids).read_text().split())
         items = [it for it in items if it.id in keep]
-    else:
+    elif not args.items:
         items = [it for it in items if it.category == args.category]
     pairs = []
     for a, b in zip(args.a, args.b, strict=True):
@@ -104,7 +119,12 @@ def main() -> None:
             items, parse_system(a), parse_system(b), checks=args.checks
         )
     server = ThreadingHTTPServer(
-        (args.host, args.port), ab_handler(pairs, study / "ratings.jsonl")
+        (args.host, args.port),
+        ab_handler(
+            pairs,
+            study / "ratings.jsonl",
+            {"question_km": args.question_km, "question_en": args.question_en},
+        ),
     )
     url = f"http://{args.host}:{args.port}/"
     print(

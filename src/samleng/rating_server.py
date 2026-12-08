@@ -119,8 +119,13 @@ def mos_handler(clips: list[Clip], ratings_path: Path) -> type[JsonHandler]:
     return Handler
 
 
-def ab_handler(pairs: list[Pair], ratings_path: Path) -> type[JsonHandler]:
-    """Pairwise CCR ratings: GET /, /api/pairs?rater=, /audio/<pair>/<1|2>; POST /api/rate."""
+def ab_handler(
+    pairs: list[Pair], ratings_path: Path, meta: dict | None = None
+) -> type[JsonHandler]:
+    """Pairwise CCR ratings: GET /, /api/pairs?rater=, /audio/<pair>/<1|2>; POST /api/rate.
+
+    `meta` (e.g. the question to ask, in km and en) is passed to the page with the pairs.
+    """
     by_id = {p.pair: p for p in pairs}
     lock = threading.Lock()
 
@@ -147,6 +152,7 @@ def ab_handler(pairs: list[Pair], ratings_path: Path) -> type[JsonHandler]:
                     {
                         "pairs": [{"pair": p.pair, "text": p.text} for p in shuffled],
                         "rated": rated,
+                        "meta": meta or {},
                     }
                 )
             elif len(parts) == 3 and parts[0] == "audio" and parts[1] in by_id:

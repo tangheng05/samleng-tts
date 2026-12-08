@@ -1,15 +1,15 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="km">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Samleng listening test: which sounds better?</title>
+<title>ស្ដាប់ និងជ្រើសរើស · Samleng</title>
 <style>
   :root {
     --paper: #ECEFE8; --surface: #F6F8F3; --ink: #1C2A2E; --muted: #5D6B69;
     --line: #C9D0C6; --played: #2E6B58; --gilt: #B8901F;
     --ui: "Avenir Next", Avenir, system-ui, sans-serif;
-    --khmer: "Khmer Sangam MN", "Noto Sans Khmer", "Khmer MN", var(--ui);
+    --khmer: "Khmer Sangam MN", "Noto Sans Khmer", "Khmer MN", "Battambang", var(--ui);
     color-scheme: light;
   }
   @media (prefers-color-scheme: dark) {
@@ -20,82 +20,95 @@
   }
   * { box-sizing: border-box; }
   body { margin: 0; min-height: 100vh; background: var(--paper); color: var(--ink);
-         font: 400 17px/1.5 var(--ui); -webkit-font-smoothing: antialiased; }
-  main { max-width: 44rem; margin: 0 auto; padding: 3rem 1.5rem; }
+         font: 400 18px/1.7 var(--khmer); -webkit-font-smoothing: antialiased; }
+  main { max-width: 40rem; margin: 0 auto; padding: 2.2rem 1.2rem 4rem; }
   [hidden] { display: none !important; }
-  h1 { font-weight: 600; font-size: 1.6rem; line-height: 1.2; margin: 0 0 .75rem; }
+  h1 { font-weight: 700; font-size: 1.6rem; line-height: 1.5; margin: 0 0 .8rem; }
   p { margin: 0 0 1rem; }
-  .km { font-family: var(--khmer); }
+  .en { font-family: var(--ui); font-size: .85rem; color: var(--muted); line-height: 1.45; }
   .muted { color: var(--muted); }
   button, input { font: inherit; color: inherit; }
   :focus-visible { outline: 2px solid var(--gilt); outline-offset: 3px; }
-  .primary { border: 0; border-radius: 999px; padding: .75rem 1.6rem; background: var(--ink);
-             color: var(--paper); font-weight: 600; cursor: pointer; }
-  .primary:disabled { opacity: .4; cursor: default; }
-  input[type=text] { padding: .6rem .8rem; border: 1px solid var(--line); border-radius: 8px;
-                     background: var(--surface); width: 100%; max-width: 20rem; }
-  .sentence { font-family: var(--khmer); font-size: 1.35rem; line-height: 1.8;
-              padding: 1rem 1.2rem; background: var(--surface); border-radius: 12px; margin: 1rem 0 1.5rem; }
-  .players { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem; }
-  .play { border: 2px solid var(--line); border-radius: 12px; background: var(--surface); padding: 1rem;
-          cursor: pointer; font-weight: 600; text-align: center; }
+  .primary { border: 0; border-radius: 999px; padding: .7rem 1.8rem; background: var(--ink);
+             color: var(--paper); font-weight: 700; cursor: pointer; }
+  .primary:disabled { opacity: .35; cursor: default; }
+  .ghost { border: 1px solid var(--line); border-radius: 999px; padding: .45rem 1.1rem;
+           background: transparent; cursor: pointer; }
+  .ghost:disabled { opacity: .35; cursor: default; }
+  input[type=text] { padding: .65rem .9rem; border: 1px solid var(--line); border-radius: 10px;
+                     background: var(--surface); width: 100%; max-width: 22rem; }
+  ol { padding-left: 1.3rem; margin: 0 0 1.2rem; }
+  .question { font-weight: 700; margin: .2rem 0 .6rem; }
+  .sentence { font-size: 1.25rem; line-height: 1.9; padding: .9rem 1.1rem; background: var(--surface);
+              border-radius: 12px; margin: .6rem 0 1.2rem; }
+  .players { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; margin-bottom: 1.2rem; }
+  .play { border: 2px solid var(--line); border-radius: 14px; background: var(--surface);
+          padding: 1rem .6rem; cursor: pointer; font-weight: 700; font-size: 1.15rem; }
+  .play small { display: block; font-weight: 400; font-size: .8rem; color: var(--muted); }
   .play.done { border-color: var(--played); }
+  .play.done small::after { content: " ✓"; color: var(--played); }
   .play.playing { border-color: var(--gilt); }
-  .scale { display: grid; grid-template-columns: repeat(7, 1fr); gap: .35rem; }
-  .scale button { border: 1px solid var(--line); border-radius: 10px; background: var(--surface);
-                  padding: .55rem .2rem; cursor: pointer; font-size: .78rem; line-height: 1.25; min-height: 4.6rem; }
-  .scale button b { display: block; font-size: 1.05rem; }
+  .scale { display: grid; gap: .45rem; }
+  .scale button { border: 1px solid var(--line); border-radius: 12px; background: var(--surface);
+                  padding: .6rem .9rem; cursor: pointer; text-align: left; }
   .scale button:disabled { opacity: .35; cursor: default; }
   .scale button.picked { background: var(--ink); color: var(--paper); }
-  .bar { height: 4px; background: var(--line); border-radius: 2px; margin: 1.5rem 0 .5rem; }
-  .bar span { display: block; height: 100%; background: var(--played); border-radius: 2px; }
-  .row { display: flex; justify-content: space-between; align-items: center; margin-top: 1.5rem; }
-  @media (max-width: 34rem) { .scale { grid-template-columns: repeat(4, 1fr); } }
+  .bar { height: 5px; background: var(--line); border-radius: 3px; margin: 0 0 .4rem; }
+  .bar span { display: block; height: 100%; background: var(--played); border-radius: 3px; }
+  .row { display: flex; justify-content: space-between; align-items: center; margin-top: 1.2rem; }
+  .err { color: #B3261E; }
 </style>
 </head>
 <body>
 <main>
   <section id="intro">
-    <h1>Which voice sounds better?</h1>
-    <p class="km">សូមស្តាប់សំឡេងទាំងពីរ ហើយប្រាប់ថា សំឡេងទីពីរ ល្អជាង ឬអាក្រក់ជាង សំឡេងទីមួយ ប៉ុណ្ណា។</p>
-    <p>For each sentence, play <b>both</b> voices to the end, then say how the <b>second</b> one
-       compares to the first. Judge how natural and correct it sounds as Khmer, including any
-       English words. Use headphones in a quiet place. Your answers save as you go.</p>
-    <p><label for="rater">Your name or nickname</label><br>
+    <h1>ជួយយើងជ្រើសរើសសំឡេងដែលល្អជាង</h1>
+    <p>យើងកំពុងបង្កើតសំឡេងខ្មែរសម្រាប់គ្រូ AI ដែលបង្រៀនកុមារ។ សូមជួយស្ដាប់ និងប្រាប់យើងថា សំឡេងមួយណាស្ដាប់ទៅល្អជាង។</p>
+    <ol>
+      <li>ប្រយោគនីមួយៗមានសំឡេងពីរ៖ <b>ក</b> និង <b>ខ</b>។</li>
+      <li>ចុចស្ដាប់ទាំងពីរ ឱ្យដល់ចប់។</li>
+      <li>ជ្រើសរើសថា មួយណាល្អជាង ឬដូចគ្នា។</li>
+    </ol>
+    <p class="muted">ប្រហែល ១០ នាទី។ សូមប្រើកាស ឬនៅកន្លែងស្ងាត់។ ចម្លើយរក្សាទុកដោយស្វ័យប្រវត្តិ។ បើឈប់ពាក់កណ្ដាល អាចបន្តវិញពេលក្រោយ ដោយប្រើឈ្មោះដដែល។</p>
+    <p class="en">Each sentence has two voices, A (ក) and B (ខ). Play both to the end, then pick the better one or "about the same". About 10 minutes; answers save as you go.</p>
+    <p><label for="rater">ឈ្មោះ ឬឈ្មោះហៅក្រៅរបស់អ្នក</label><br>
        <input type="text" id="rater" autocomplete="nickname"></p>
-    <button class="primary" id="start" disabled>Start</button>
+    <button class="primary" id="start" disabled>ចាប់ផ្ដើម</button>
+    <p class="err" id="starterr" hidden>មិនអាចភ្ជាប់បានទេ។ សូមព្យាយាមម្ដងទៀត។</p>
   </section>
 
   <section id="task" hidden>
     <div class="bar"><span id="progress"></span></div>
     <p class="muted" id="count"></p>
+    <p class="question" id="question"></p>
     <div class="sentence" id="text"></div>
     <div class="players">
-      <button class="play" data-side="1">▶ First<br><span class="km">សំឡេងទីមួយ</span></button>
-      <button class="play" data-side="2">▶ Second<br><span class="km">សំឡេងទីពីរ</span></button>
+      <button class="play" data-side="1">▶ សំឡេង ក<small>ចុចដើម្បីស្ដាប់</small></button>
+      <button class="play" data-side="2">▶ សំឡេង ខ<small>ចុចដើម្បីស្ដាប់</small></button>
     </div>
-    <p><b>The second voice, compared to the first:</b> <span class="km">សំឡេងទីពីរ បើធៀបនឹងទីមួយ៖</span></p>
     <div class="scale" id="scale"></div>
-    <p class="muted" id="hint">Play both voices to the end to answer.</p>
+    <p class="muted" id="hint">សូមស្ដាប់សំឡេងទាំងពីរឱ្យដល់ចប់ ទើបអាចឆ្លើយបាន។</p>
     <div class="row">
-      <button class="primary" id="back">Back</button>
+      <button class="ghost" id="back">← ថយក្រោយ</button>
       <span class="muted" id="saved"></span>
     </div>
   </section>
 
   <section id="end" hidden>
-    <h1>Thank you!</h1>
-    <p class="km">អរគុណច្រើនសម្រាប់ជំនួយរបស់អ្នក។</p>
-    <p>All your answers are saved. You can close this page.</p>
+    <h1>អរគុណច្រើន!</h1>
+    <p>ចម្លើយទាំងអស់របស់អ្នកត្រូវបានរក្សាទុកហើយ។ អ្នកអាចបិទទំព័រនេះបាន។</p>
+    <p class="en">Thank you! All your answers are saved. You can close this page.</p>
   </section>
 </main>
-<audio id="audio"></audio>
+<audio id="audio" preload="auto"></audio>
 <script>
+// Stored on the CCR scale as "second (ខ) compared to first (ក)".
 const LABELS = [
-  [-3, "Much worse", "អាក្រក់ជាងច្រើន"], [-2, "Worse", "អាក្រក់ជាង"],
-  [-1, "Slightly worse", "អាក្រក់ជាងបន្តិច"], [0, "About the same", "ប្រហែលគ្នា"],
-  [1, "Slightly better", "ល្អជាងបន្តិច"], [2, "Better", "ល្អជាង"], [3, "Much better", "ល្អជាងច្រើន"],
+  [-2, "ក ល្អជាងច្រើន"], [-1, "ក ល្អជាងបន្តិច"], [0, "ប្រហែលគ្នា"],
+  [1, "ខ ល្អជាងបន្តិច"], [2, "ខ ល្អជាងច្រើន"],
 ];
+const KM = "០១២៣៤៥៦៧៨៩";
+const km = (n) => String(n).replace(/\d/g, (d) => KM[d]);
 const $ = (id) => document.getElementById(id);
 const audio = $("audio");
 let rater = "", pairs = [], rated = {}, i = 0, heard = new Set();
@@ -105,10 +118,10 @@ const ready = () => ($("start").disabled = !$("rater").value.trim());
 $("rater").addEventListener("input", ready); ready();
 
 const scale = $("scale");
-for (const [v, en, km] of LABELS) {
+for (const [v, label] of LABELS) {
   const b = document.createElement("button");
   b.dataset.v = v;
-  b.innerHTML = `<b>${v > 0 ? "+" + v : v}</b>${en}<br><span class="km">${km}</span>`;
+  b.textContent = label;
   b.onclick = () => rate(v);
   scale.append(b);
 }
@@ -116,8 +129,15 @@ for (const [v, en, km] of LABELS) {
 $("start").onclick = async () => {
   rater = $("rater").value.trim();
   localStorage.setItem("samleng-rater", rater);
-  const r = await fetch(`/api/pairs?rater=${encodeURIComponent(rater)}`).then((x) => x.json());
-  pairs = r.pairs; rated = r.rated;
+  try {
+    const r = await fetch(`/api/pairs?rater=${encodeURIComponent(rater)}`).then((x) => x.json());
+    if (r.error) throw new Error(r.error);
+    pairs = r.pairs; rated = r.rated;
+    const m = r.meta || {};
+    $("question").textContent = m.question_km || "សំឡេងមួយណាស្ដាប់ទៅធម្មជាតិជាង?";
+  } catch (e) {
+    $("starterr").hidden = false; return;
+  }
   i = pairs.findIndex((p) => !(p.pair in rated));
   if (i < 0) return finish();
   $("intro").hidden = true; $("task").hidden = false;
@@ -129,7 +149,7 @@ function show() {
   heard = new Set();
   audio.pause();
   $("text").textContent = p.text;
-  $("count").textContent = `${i + 1} of ${pairs.length}`;
+  $("count").textContent = `ប្រយោគទី ${km(i + 1)} / ${km(pairs.length)}`;
   $("progress").style.width = `${(100 * Object.keys(rated).length) / pairs.length}%`;
   document.querySelectorAll(".play").forEach((b) => b.classList.remove("done", "playing"));
   const prev = rated[p.pair];
@@ -140,6 +160,7 @@ function show() {
   $("hint").hidden = prev !== undefined;
   $("back").disabled = i === 0;
   $("saved").textContent = "";
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 document.querySelectorAll(".play").forEach((btn) => {
@@ -162,11 +183,14 @@ document.querySelectorAll(".play").forEach((btn) => {
 
 async function rate(v) {
   const p = pairs[i];
-  const r = await fetch("/api/rate", {
-    method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ rater, pair: p.pair, score: v }),
-  });
-  if (!r.ok) { $("saved").textContent = "Could not save, please try again."; return; }
+  let r;
+  try {
+    r = await fetch("/api/rate", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ rater, pair: p.pair, score: v }),
+    });
+  } catch (e) { r = null; }
+  if (!r || !r.ok) { $("saved").textContent = "មិនអាចរក្សាទុកបានទេ សូមចុចម្ដងទៀត។"; return; }
   rated[p.pair] = v;
   const next = pairs.findIndex((q, j) => j > i && !(q.pair in rated));
   const any = pairs.findIndex((q) => !(q.pair in rated));
