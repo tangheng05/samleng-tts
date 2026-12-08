@@ -33,3 +33,18 @@ def test_load_styles(tmp_path):
     s = load_styles(f)
     assert s["wh"].length_scale == 1.1
     assert s["praise"] == STYLES["praise"]
+
+
+def test_praise_glued_to_question():
+    assert phrases("ពូកែណាស់តើប្រាំបួនបូកបួនស្មើប៉ុន្មាន ?") == [
+        "ពូកែណាស់ !",
+        "តើប្រាំបួនបូកបួនស្មើប៉ុន្មាន ?",
+    ]
+    assert phrases("យើងចាប់ផ្តើមរាប់ ។") == ["យើងចាប់ផ្តើមរាប់ ។"]
+    assert phrases("ប្អូនដឹងទេតើ ?") == ["ប្អូនដឹងទេតើ ?"]
+
+
+def test_sums_are_slower():
+    p = plan("ពាក់កណ្តាលហើយ ! ពីរបូកមួយស្មើបី ។")
+    assert p[0][1].length_scale == 1.0
+    assert p[1][1].length_scale == 1.25

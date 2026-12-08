@@ -28,13 +28,12 @@ LENGTH_SCALE, NOISE_SCALE, NOISE_SCALE_DP = 1.15, 0.5, 0.6
 
 
 def styled(synth, text: str, sr: int, seed: int, styles=None) -> np.ndarray:
-    """Phrase by phrase as the tutor server speaks: speed, then pitch shape, 0.2 s between."""
+    """Phrase by phrase as the tutor server speaks: speed, pitch shape, a pause per phrase kind."""
     from delivery import shape, trim
 
     from samleng.prosody import STYLES, plan
 
     model, parts = synth.tts_model, []
-    gap = np.zeros(int(sr * 0.2), dtype=np.float32)
     for phrase, style in plan(text, styles or STYLES) or [(text, None)]:
         if style:
             model.length_scale = style.length_scale
@@ -43,7 +42,8 @@ def styled(synth, text: str, sr: int, seed: int, styles=None) -> np.ndarray:
         wav = trim(wav, sr)
         if style:
             wav = shape(wav, sr, style.pitch_range, style.pitch_shift)
-        parts += [wav, gap]
+        pause = style.pause_after if style else 0.2
+        parts += [wav, np.zeros(int(sr * pause), dtype=np.float32)]
     return np.concatenate(parts[:-1])
 
 

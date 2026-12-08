@@ -23,7 +23,7 @@ from TTS.utils.synthesizer import Synthesizer
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 from delivery import shape, trim
 
-from samleng.prosody import STYLES, kind
+from samleng.prosody import plan
 from samleng.text import join_khmer_words, khmer_script
 
 KHMER = re.compile(r"[ក-៿]")
@@ -78,8 +78,12 @@ class Voice:
         gap = np.zeros(int(self.sr * PAUSE_S), dtype=np.float32)
         parts = []
         with self.lock:
-            for s in sentences(text):
-                style = STYLES[kind(s)] if self.styled else None
+            pieces = [
+                piece
+                for s in sentences(text)
+                for piece in (plan(s) if self.styled else [(s, None)])
+            ]
+            for s, style in pieces:
                 model = self.synth.tts_model
                 model.length_scale = style.length_scale if style else self.length_scale
                 torch.manual_seed(0)
@@ -89,7 +93,8 @@ class Voice:
                 wav = trim(np.asarray(wav, dtype=np.float32), self.sr)
                 if style:
                     wav = shape(wav, self.sr, style.pitch_range, style.pitch_shift)
-                parts += [wav, gap]
+                pause = style.pause_after if style else PAUSE_S
+                parts += [wav, np.zeros(int(self.sr * pause), dtype=np.float32)]
         buf = io.BytesIO()
         sf.write(
             buf, np.concatenate(parts or [gap]), self.sr, format="WAV", subtype="PCM_16"

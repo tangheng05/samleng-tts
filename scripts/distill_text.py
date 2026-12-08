@@ -8,6 +8,7 @@ uv run python scripts/distill_text.py --version v6   # v6: weak words, repeat si
 uv run python scripts/distill_text.py --version v7   # v7: words common in real speech, rare in ours
 uv run python scripts/distill_text.py --version v8   # v8: approved English words seen at most twice
 uv run python scripts/distill_text.py --version v9   # v9: live-tutor register
+uv run python scripts/distill_text.py --version v10  # v10: maths tutoring
 Writes outputs/distill/<version>/tts_in.jsonl ({"id", "source", "text"}), ready for the VoxCPM2 runner.
 """
 
@@ -58,6 +59,8 @@ TEXTS = {
     "v8": [("mixed_v8", "distill_mixed_v8.txt", "mix8")],
     # Live-tutor register (ចាស, កូន, អ្នកគ្រូ): feedback, hints and questions as the tutor speaks.
     "v9": [("tutor_v9", "distill_tutor_v9.txt", "tut9")],
+    # Maths tutoring: place value (ខ្ទង់), carrying (ត្រា), ឥឡូវ + verb, ត្រឹមហ្នឹង, បូក/ដក.
+    "v10": [("math_v10", "distill_tutor_math_v10.txt", "math10")],
 }
 
 
