@@ -27,15 +27,15 @@ REV = "c6fde511a839c4f20cdce96e2a35735d493030d2"
 LENGTH_SCALE, NOISE_SCALE, NOISE_SCALE_DP = 1.15, 0.5, 0.6
 
 
-def styled(synth, text: str, sr: int, seed: int) -> np.ndarray:
+def styled(synth, text: str, sr: int, seed: int, styles=None) -> np.ndarray:
     """Phrase by phrase as the tutor server speaks: speed, then pitch shape, 0.2 s between."""
     from delivery import shape, trim
 
-    from samleng.prosody import plan
+    from samleng.prosody import STYLES, plan
 
     model, parts = synth.tts_model, []
     gap = np.zeros(int(sr * 0.2), dtype=np.float32)
-    for phrase, style in plan(text) or [(text, None)]:
+    for phrase, style in plan(text, styles or STYLES) or [(text, None)]:
         if style:
             model.length_scale = style.length_scale
         torch.manual_seed(seed)
@@ -151,6 +151,7 @@ def main() -> None:
         action="store_true",
         help="tutor delivery per phrase (samleng.prosody): own speed, pitch range and offset",
     )
+    ap.add_argument("--styles", help="JSON overrides for --styled, per phrase kind")
     args = ap.parse_args()
 
     ckpt = args.checkpoint or hf_hub_download(REPO, "best_model.pth", revision=REV)
@@ -167,6 +168,11 @@ def main() -> None:
     sr = synth.output_sample_rate
 
     speak = str
+    styles = None
+    if args.styled:
+        from samleng.prosody import load_styles
+
+        styles = load_styles(args.styles)
     if args.phonemes:
         from phon import to_codes as speak
     out_dir = Path(args.out_dir)
@@ -178,7 +184,7 @@ def main() -> None:
             torch.manual_seed(args.seed)
             t = time.time()
             if args.styled:
-                wav = styled(synth, it["text"], sr, args.seed)
+                wav = styled(synth, it["text"], sr, args.seed, styles)
             else:
                 wav = np.asarray(
                     synth.tts(speak(it["text"]), split_sentences=False),

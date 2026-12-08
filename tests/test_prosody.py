@@ -23,3 +23,13 @@ def test_plan_speeds():
     p = plan("ចាស ! តើម្ភៃបូកសាមសិបស្មើប៉ុន្មាន ?")
     assert [d.kind for _, d in p] == ["praise", "wh"]
     assert p[0][1].length_scale < p[1][1].length_scale
+
+
+def test_load_styles(tmp_path):
+    from samleng.prosody import STYLES, load_styles
+
+    f = tmp_path / "s.json"
+    f.write_text('{"wh": {"length_scale": 1.1}}')
+    s = load_styles(f)
+    assert s["wh"].length_scale == 1.1
+    assert s["praise"] == STYLES["praise"]

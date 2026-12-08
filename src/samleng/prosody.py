@@ -4,8 +4,10 @@ Khmer has no lexical tone, so phrase-level pitch moves do not change word meanin
 The plan is applied at playback: speed per phrase, pitch range and offset by PSOLA.
 """
 
+import json
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from pathlib import Path
 
 PHRASE = re.compile(r"[^!?។៕…\n]+[!?។៕…]*")
 TRAILING = " \t!?។៕…,.​"
@@ -43,6 +45,14 @@ STYLES = {
     "wh": Delivery("wh", 1.2, 1.2, 0.0),
     "statement": Delivery("statement", 1.15, 1.15, 0.0),
 }
+
+
+def load_styles(path: str | Path | None) -> dict[str, Delivery]:
+    """STYLES with overrides from a JSON file: {"wh": {"length_scale": 1.1}, ...}."""
+    if not path:
+        return STYLES
+    over = json.loads(Path(path).read_text(encoding="utf-8"))
+    return {k: replace(d, **over.get(k, {})) for k, d in STYLES.items()}
 
 
 def phrases(text: str) -> list[str]:
