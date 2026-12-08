@@ -27,9 +27,15 @@ PRAISE_START = (
     "អរគុណ",
     "វ៉ាវ",
 )
-# Praise glued to a question ("ពូកែណាស់តើ…?"): split before តើ, but not inside a cluster (ផ្តើម).
+# Praise glued to a question ("ពូកែណាស់តើ…?"): split before a question-opening តើ, never
+# inside a cluster (ផ្តើម) and never before a final "of course" តើ (បានតើ !, ហើយតើកូន !).
 GLUED_QUESTION = re.compile("(?<!\u17d2)(?=តើ)")
-YES_NO_END = ("ទេ", "អត់", "ឬនៅ", "ហើយឬនៅ", "មែនទេ", "ទេឬ")
+YES_NO_END = ("ទេ", "អត់", "នៅ", "មែនទេ", "ទេឬ")
+# Final particles of a gentle request: មើល (try), ទៅ (go ahead), សិន (first), មក (come).
+REQUEST_END = ("មើល", "មើល៍", "មើល៎", "ទៅ", "សិន", "មក", "ផង")
+REQUEST_START = ("តោះ", "សាក", "ចូរ")
+# Open-question words; ណា only when it is not ណាស់ (very).
+WH = re.compile("ប៉ុន្មាន|អ្វី|អី|ម៉េច|ហេតុអី|នរណា|ប៉ុណ្ណា|ណា(?!ស់)")
 
 
 @dataclass(frozen=True)
@@ -68,7 +74,10 @@ def phrases(text: str) -> list[str]:
     for p in (p.strip() for p in PHRASE.findall(text) if p.strip(TRAILING)):
         head, *rest = GLUED_QUESTION.split(p, maxsplit=1)
         head = head.strip()
-        if rest and head.replace(" ", "").startswith(PRAISE_START):
+        question = bool(rest) and p.rstrip().endswith("?")
+        if question and len(rest[0].strip(TRAILING).replace(" ", "")) < 8:
+            question = False
+        if question and head.replace(" ", "").startswith(PRAISE_START):
             out += [head.rstrip(",") + " !", rest[0].strip()]
         else:
             out.append(p)
@@ -78,8 +87,12 @@ def phrases(text: str) -> list[str]:
 def kind(phrase: str) -> str:
     core = phrase.strip(TRAILING).replace(" ", "")
     end = phrase.rstrip()[-1:] if phrase.rstrip() else ""
+    if core.endswith(REQUEST_END) or core.startswith(REQUEST_START):
+        return "encourage"
     if end == "?":
-        return "yes_no" if core.endswith(YES_NO_END) else "wh"
+        if core.endswith(YES_NO_END):
+            return "yes_no"
+        return "wh" if WH.search(core) else "yes_no"
     if end == "!":
         short = len(core) <= 20
         return "praise" if short or core.startswith(PRAISE_START) else "encourage"

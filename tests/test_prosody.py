@@ -54,3 +54,19 @@ def test_praise_in_a_row_is_one_phrase():
     p = plan("ត្រូវហើយ ! ពូកែណាស់ ! អញ្ចឹងប្អូនយកចម្លើយទាំងពីរហ្នឹងបូកចូលគ្នាទៅ ?")
     assert p[0][0] == "ត្រូវហើយ ! ពូកែណាស់ !"
     assert len(p) == 2
+
+
+def test_final_tae_is_not_split():
+    assert phrases("ចាសបានតើកូន !") == ["ចាសបានតើកូន !"]
+    assert phrases("ចាសបានតើ ! តោះយើងរាប់ !") == ["ចាសបានតើ !", "តោះយើងរាប់ !"]
+    assert phrases("ចាសអ្នកគ្រូញ៉ាំបាយហើយតើ ?") == ["ចាសអ្នកគ្រូញ៉ាំបាយហើយតើ ?"]
+
+
+def test_particles_decide_the_kind():
+    assert kind("ប្អូនសាកអានតាមអ្នកគ្រូមើល៎ ?") == "encourage"
+    assert kind("អញ្ចឹងប្អូនយកចម្លើយទាំងពីរហ្នឹងបូកចូលគ្នាទៅ ?") == "encourage"
+    assert kind("ប្អូនបន្តទៀតមើល !") == "encourage"
+    assert kind("ចុះកូនវិញបានញ៉ាំអីនៅ ?") == "yes_no"
+    assert kind("ចុះម្ភៃបូកសាមសិបវិញ ?") == "yes_no"
+    assert kind("ពូកែណាស់ !") == "praise"
+    assert kind("កូនទៅណា ?") == "wh"
