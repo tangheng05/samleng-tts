@@ -86,6 +86,17 @@ def kind(phrase: str) -> str:
     return "statement"
 
 
+def join_praise(pieces: list[tuple[str, Delivery]]) -> list[tuple[str, Delivery]]:
+    """Read praise phrases in a row (ត្រូវហើយ ! ពូកែណាស់ !) as one, so the melody flows."""
+    out: list[tuple[str, Delivery]] = []
+    for text, d in pieces:
+        if out and d.kind == "praise" and out[-1][1].kind == "praise":
+            out[-1] = (f"{out[-1][0]} {text}", d)
+        else:
+            out.append((text, d))
+    return out
+
+
 def plan(text: str, styles: dict[str, Delivery] = STYLES) -> list[tuple[str, Delivery]]:
     out = []
     for p in phrases(text):
@@ -93,4 +104,4 @@ def plan(text: str, styles: dict[str, Delivery] = STYLES) -> list[tuple[str, Del
         if any(w in p for w in MATH) and d.length_scale < MATH_LENGTH:
             d = replace(d, length_scale=MATH_LENGTH)
         out.append((p, d))
-    return out
+    return join_praise(out)

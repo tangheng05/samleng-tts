@@ -48,3 +48,9 @@ def test_sums_are_slower():
     p = plan("ពាក់កណ្តាលហើយ ! ពីរបូកមួយស្មើបី ។")
     assert p[0][1].length_scale == 1.0
     assert p[1][1].length_scale == 1.25
+
+
+def test_praise_in_a_row_is_one_phrase():
+    p = plan("ត្រូវហើយ ! ពូកែណាស់ ! អញ្ចឹងប្អូនយកចម្លើយទាំងពីរហ្នឹងបូកចូលគ្នាទៅ ?")
+    assert p[0][0] == "ត្រូវហើយ ! ពូកែណាស់ !"
+    assert len(p) == 2

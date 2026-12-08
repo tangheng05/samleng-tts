@@ -23,7 +23,7 @@ from TTS.utils.synthesizer import Synthesizer
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 from delivery import shape, trim
 
-from samleng.prosody import plan
+from samleng.prosody import join_praise, plan
 from samleng.text import join_khmer_words, khmer_script
 
 KHMER = re.compile(r"[ក-៿]")
@@ -59,7 +59,7 @@ class Voice:
         length_scale: float,
         threads: int,
         noise_scale: float = 0.5,
-        styled: bool = False,
+        styled: bool = True,
     ):
         self.styled = styled
         self.length_scale = length_scale
@@ -83,6 +83,8 @@ class Voice:
                 for s in sentences(text)
                 for piece in (plan(s) if self.styled else [(s, None)])
             ]
+            if self.styled:
+                pieces = join_praise(pieces)
             for s, style in pieces:
                 model = self.synth.tts_model
                 model.length_scale = style.length_scale if style else self.length_scale
@@ -147,9 +149,9 @@ def main() -> None:
     ap.add_argument("--threads", type=int, default=4)
     ap.add_argument("--noise-scale", type=float, default=0.5)
     ap.add_argument(
-        "--styled",
+        "--plain",
         action="store_true",
-        help="tutor delivery per phrase: speed, pitch range and offset (samleng.prosody)",
+        help="one speed and melody for everything, instead of the lively per-phrase delivery",
     )
     args = ap.parse_args()
     voice = Voice(
@@ -158,7 +160,7 @@ def main() -> None:
         args.length_scale,
         args.threads,
         args.noise_scale,
-        args.styled,
+        not args.plain,
     )
     print(f"listening on 127.0.0.1:{args.port}", flush=True)
     ThreadingHTTPServer(("127.0.0.1", args.port), handler(voice)).serve_forever()
