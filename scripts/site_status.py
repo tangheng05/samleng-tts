@@ -65,15 +65,16 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument(
         "--run",
-        required=True,
-        help="run name under outputs/train/ unless the job names one",
+        help="run name under outputs/train/ when no job names one (default: the champion's run)",
     )
     ap.add_argument("--jobs", type=Path, default=Path.home() / "samleng-jobs")
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args()
     job = next(iter(sorted((args.jobs / "running").glob("*.sh"))), None)
     info = job_info(job.read_text(errors="replace")) if job else {}
-    run = info.get("run", args.run)
+    champ = OUTPUT_DIR / "train" / "champion.json"
+    state = json.loads(champ.read_text()) if champ.exists() else {}
+    run = info.get("run") or args.run or state.get("run") or "distill_v2_clear"
     log, pos = training_log(args.jobs / "logs", run)
     status = build_status(
         pos,
@@ -83,8 +84,6 @@ def main() -> None:
         run=run,
     )
     status["activity"] = activity(job, info) if job else None
-    champ = OUTPUT_DIR / "train" / "champion.json"
-    state = json.loads(champ.read_text()) if champ.exists() else {}
     status["champion"] = champion_summary(state)
     status["log"] = lab_log(
         ROOT / "ops" / "site_log.jsonl",

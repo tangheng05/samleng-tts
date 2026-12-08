@@ -5,5 +5,5 @@ export PATH=$HOME/.local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin
 export LC_ALL=en_US.UTF-8
 cd ~/code/samleng-tts || exit 1
 out=outputs/site/status.json
-uv run python scripts/site_status.py --run ${1:-distill_v2_clear} --out $out || exit 1
+uv run python scripts/site_status.py ${1:+--run $1} --out $out || exit 1
 gh api -X PATCH gists/$(<~/samleng-ops/gist_id) -F "files[status.json][content]=@$out" --silent
