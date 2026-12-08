@@ -34,6 +34,10 @@ YES_NO_END = ("ទេ", "អត់", "នៅ", "មែនទេ", "ទេឬ")
 # Final particles of a gentle request: មើល (try), ទៅ (go ahead), សិន (first), មក (come).
 REQUEST_END = ("មើល", "មើល៍", "មើល៎", "ទៅ", "សិន", "មក", "ផង")
 REQUEST_START = ("តោះ", "សាក", "ចូរ")
+# "try to ..." anywhere in the phrase (ប្អូនសាកអាន…), as whole verbs: សាក alone also starts សាកល.
+TRY = re.compile("សាក(?:គិត|អាន|មើល|បូក|ដក|គុណ|ចែក|ធ្វើ|រាប់|និយាយ|សរសេរ|ស្ដាប់)")
+# Words of praise inside a longer exclamation (កូនឆ្លើយបានត្រឹមត្រូវហើយ !).
+PRAISE_WORD = ("ត្រឹមត្រូវ", "ពូកែ", "ល្អណាស់", "អស្ចារ្យ", "ឆ្លាត")
 # Open-question words; ណា only when it is not ណាស់ (very).
 WH = re.compile("ប៉ុន្មាន|អ្វី|អី|ម៉េច|ហេតុអី|នរណា|ប៉ុណ្ណា|ណា(?!ស់)")
 
@@ -87,15 +91,20 @@ def phrases(text: str) -> list[str]:
 def kind(phrase: str) -> str:
     core = phrase.strip(TRAILING).replace(" ", "")
     end = phrase.rstrip()[-1:] if phrase.rstrip() else ""
-    if core.endswith(REQUEST_END) or core.startswith(REQUEST_START):
+    trying = TRY.search(core) and not WH.search(core)
+    if core.endswith(REQUEST_END) or core.startswith(REQUEST_START) or trying:
         return "encourage"
     if end == "?":
         if core.endswith(YES_NO_END):
             return "yes_no"
-        return "wh" if WH.search(core) else "yes_no"
+        # ចុះ … វិញ ? ("and what about …?") asks for an answer, like ប៉ុន្មាន.
+        return "wh" if WH.search(core) or core.startswith("ចុះ") else "yes_no"
     if end == "!":
+        if core.startswith("មិន"):  # a gentle correction or comfort, not praise
+            return "encourage"
         short = len(core) <= 20
-        return "praise" if short or core.startswith(PRAISE_START) else "encourage"
+        praise = core.startswith(PRAISE_START) or any(w in core for w in PRAISE_WORD)
+        return "praise" if short or praise else "encourage"
     return "statement"
 
 
