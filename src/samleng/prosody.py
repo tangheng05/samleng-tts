@@ -10,6 +10,8 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 
 PHRASE = re.compile(r"[^!?។៕…\n]+[!?។៕…]*")
+# A cut inside a sentence (a line break, no end mark) is a breath, not a stop.
+SOFT_PAUSE = 0.1
 TRAILING = " \t!?។៕…,.​"
 
 PRAISE_START = (
@@ -32,8 +34,11 @@ PRAISE_START = (
 GLUED_QUESTION = re.compile("(?<!\u17d2)(?=តើ)")
 YES_NO_END = ("ទេ", "អត់", "នៅ", "មែនទេ", "ទេឬ")
 # Final particles of a gentle request: មើល (try), ទៅ (go ahead), សិន (first), មក (come).
-REQUEST_END = ("មើល", "មើល៍", "មើល៎", "ទៅ", "សិន", "មក", "ផង")
-REQUEST_START = ("តោះ", "សាក", "ចូរ")
+# ណា / ណា៎ at the end soften a reminder (កុំភ្លេចត្រាមួយណា ។); ណា ? stays a "where" question.
+REQUEST_END = ("មើល", "មើល៍", "មើល៎", "ទៅ", "សិន", "មក", "ផង", "ណា៎", "សិនណា")
+REQUEST_START = ("តោះ", "សាក", "ចូរ", "កុំ")
+# Gentle correction or comfort (ខុសបន្តិចហើយកូន ។, ជិតត្រូវហើយ !, មិនអីទេ !).
+COMFORT = re.compile("^(?:មិន|គ្មាន|អូ ?ជិត|ជិត)|ខុស|មិនទាន់ត្រូវ")
 # "try to ..." anywhere in the phrase (ប្អូនសាកអាន…), as whole verbs: សាក alone also starts សាកល.
 TRY = re.compile("សាក(?:គិត|អាន|មើល|បូក|ដក|គុណ|ចែក|ធ្វើ|រាប់|និយាយ|សរសេរ|ស្ដាប់)")
 # Words of praise inside a longer exclamation (កូនឆ្លើយបានត្រឹមត្រូវហើយ !).
@@ -56,6 +61,7 @@ STYLES = {
     "encourage": Delivery("encourage", 1.05, 1.4, 0.5, 0.35),
     "yes_no": Delivery("yes_no", 1.15, 1.3, 0.0),
     "wh": Delivery("wh", 1.2, 1.2, 0.0),
+    "comfort": Delivery("comfort", 1.1, 1.2, 0.0, 0.3),
     "statement": Delivery("statement", 1.15, 1.15, 0.0),
 }
 
@@ -91,21 +97,26 @@ def phrases(text: str) -> list[str]:
 def kind(phrase: str) -> str:
     core = phrase.strip(TRAILING).replace(" ", "")
     end = phrase.rstrip()[-1:] if phrase.rstrip() else ""
+    if COMFORT.search(core):
+        return "comfort"
     trying = TRY.search(core) and not WH.search(core)
-    if core.endswith(REQUEST_END) or core.startswith(REQUEST_START) or trying:
+    reminder = end != "?" and core.endswith("ណា")
+    if (
+        core.endswith(REQUEST_END)
+        or core.startswith(REQUEST_START)
+        or trying
+        or reminder
+    ):
         return "encourage"
     if end == "?":
         if core.endswith(YES_NO_END):
             return "yes_no"
         # ចុះ … វិញ ? ("and what about …?") asks for an answer, like ប៉ុន្មាន.
         return "wh" if WH.search(core) or core.startswith("ចុះ") else "yes_no"
+    praise = core.startswith(PRAISE_START) or any(w in core for w in PRAISE_WORD)
     if end == "!":
-        if core.startswith("មិន"):  # a gentle correction or comfort, not praise
-            return "encourage"
-        short = len(core) <= 20
-        praise = core.startswith(PRAISE_START) or any(w in core for w in PRAISE_WORD)
-        return "praise" if short or praise else "encourage"
-    return "statement"
+        return "praise" if praise or len(core) <= 20 else "encourage"
+    return "praise" if any(w in core for w in PRAISE_WORD) else "statement"
 
 
 def join_praise(pieces: list[tuple[str, Delivery]]) -> list[tuple[str, Delivery]]:
@@ -125,5 +136,7 @@ def plan(text: str, styles: dict[str, Delivery] = STYLES) -> list[tuple[str, Del
         d = styles[kind(p)]
         if any(w in p for w in MATH) and d.length_scale < MATH_LENGTH:
             d = replace(d, length_scale=MATH_LENGTH)
+        if p.rstrip()[-1:] not in "!?។៕…":
+            d = replace(d, pause_after=SOFT_PAUSE)
         out.append((p, d))
     return join_praise(out)

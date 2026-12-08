@@ -16,7 +16,8 @@ def test_kinds():
     assert kind("តើប្អូនមានអីត្រូវជួយទេ ?") == "yes_no"
     assert kind("ចឹងវាទៅជាសែសិបបីត្រូវអត់ ?") == "yes_no"
     assert kind("តើម្ភៃបូកសាមសិបស្មើប៉ុន្មាន ?") == "wh"
-    assert kind("មិនទាន់ត្រូវទេកូន ។") == "statement"
+    assert kind("មិនទាន់ត្រូវទេកូន ។") == "comfort"
+    assert kind("អ្នកគ្រូនៅទីនេះ ។") == "statement"
 
 
 def test_plan_speeds():
@@ -69,7 +70,12 @@ def test_particles_decide_the_kind():
     assert kind("ចុះកូនវិញបានញ៉ាំអីនៅ ?") == "yes_no"
     assert kind("ចុះម្ភៃបូកសាមសិបវិញ ?") == "wh"
     assert kind("ប្អូនសាកអានតាមអ្នកគ្រូម្ដងទៀត ?") == "encourage"
-    assert kind("មិនមែនទេកូន !") == "encourage"
+    assert kind("មិនមែនទេកូន !") == "comfort"
+    assert kind("ខុសបន្តិចហើយកូន ។") == "comfort"
+    assert kind("ជិតត្រូវហើយ !") == "comfort"
+    assert kind("កូនអានបានត្រឹមត្រូវហើយ ។") == "praise"
+    assert kind("កុំភ្លេចត្រាមួយទៅខ្ទង់ដប់ណា ។") == "encourage"
+    assert kind("យើងធ្វើមួយទៀតណា៎ ?") == "encourage"
     assert kind("កូនឆ្លើយបានត្រឹមត្រូវហើយ !") == "praise"
     assert kind("ប្អូនរាប់បានត្រឹមត្រូវទាំងអស់ !") == "praise"
     assert kind("ពូកែណាស់ !") == "praise"
