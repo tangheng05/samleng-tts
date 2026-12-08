@@ -80,3 +80,21 @@ def test_particles_decide_the_kind():
     assert kind("ប្អូនរាប់បានត្រឹមត្រូវទាំងអស់ !") == "praise"
     assert kind("ពូកែណាស់ !") == "praise"
     assert kind("កូនទៅណា ?") == "wh"
+
+
+def test_breaths_inside_long_sentences():
+    from samleng.prosody import breaths
+
+    assert breaths("ចុះបើកូនបូកលេខត្រាមួយទៀតតើបានប៉ុន្មាន ?") == [
+        "ចុះបើកូនបូកលេខត្រាមួយទៀត",
+        "តើបានប៉ុន្មាន ?",
+    ]
+    assert breaths("កូនសរសេរលេខបីនៅខ្ទង់រាយហើយត្រាមួយនៅលើខ្ទង់ដប់ណា ។") == [
+        "កូនសរសេរលេខបីនៅខ្ទង់រាយ",
+        "ហើយត្រាមួយនៅលើខ្ទង់ដប់ណា ។",
+    ]
+    assert breaths("មិនទាន់ត្រូវទេកូន ។") == ["មិនទាន់ត្រូវទេកូន ។"]
+    assert breaths("កូនអានបានត្រូវហើយកូន ។") == ["កូនអានបានត្រូវហើយកូន ។"]
+    assert breaths("ចាសបានតើកូន !") == ["ចាសបានតើកូន !"]
+    p = plan("ចុះបើកូនបូកលេខត្រាមួយទៀតតើបានប៉ុន្មាន ?")
+    assert p[0][1].pause_after == 0.1 and p[1][1].kind == "wh"

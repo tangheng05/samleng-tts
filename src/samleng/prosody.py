@@ -12,6 +12,17 @@ from pathlib import Path
 PHRASE = re.compile(r"[^!?។៕…\n]+[!?។៕…]*")
 # A cut inside a sentence (a line break, no end mark) is a breath, not a stop.
 SOFT_PAUSE = 0.1
+# Where a Khmer teacher takes a breath inside a sentence, learned from Gemini 3.1 Pro on 880
+# tutor lines (owner preferred these breaths 11 to 2): before a question-opening តើ, before
+# ដូច្នេះ, before ហើយ meaning "and then", between ទេ and តែ/យើង, after the particle មើល៍ or a colon.
+BREATH = re.compile(
+    "(?<!\u17d2) ?(?=តើ|ដូច្នេះ)"
+    "|(?<!ត្រូវ)(?<!បន្តិច)(?<!ជិត)(?<!យល់)(?<!ចប់)(?<!រួច)(?<!ដល់)(?<!មើល)(?<!\u17d2)"
+    " ?(?=ហើយ ?(?!កូន|ប្អូន|ពូកែ|ឬ|នៅ|ណា|តើ|ទេ|ហ្នឹង|ហើយ))"
+    "|(?<=ទេ) ?(?=តែ|យើង)"
+    "|(?:(?<=មើល៍)|(?<=មើល៎)|(?<=:)) ?"
+)
+MIN_BREATH = 6  # letters on each side, so a breath never strands a word
 TRAILING = " \t!?។៕…,.​"
 
 PRAISE_START = (
@@ -94,6 +105,21 @@ def phrases(text: str) -> list[str]:
     return out
 
 
+def breaths(phrase: str) -> list[str]:
+    """Split one phrase at its inner breaths; a piece without an end mark gets a short pause."""
+    letters = lambda t: len(t.strip(TRAILING).replace(" ", ""))  # noqa: E731
+    out, start = [], 0
+    for m in BREATH.finditer(phrase):
+        cut = m.start()
+        if (
+            letters(phrase[start:cut]) >= MIN_BREATH
+            and letters(phrase[m.end() :]) >= MIN_BREATH
+        ):
+            out.append(phrase[start:cut].strip())
+            start = m.end()
+    return [*out, phrase[start:].strip()]
+
+
 def kind(phrase: str) -> str:
     core = phrase.strip(TRAILING).replace(" ", "")
     end = phrase.rstrip()[-1:] if phrase.rstrip() else ""
@@ -132,7 +158,7 @@ def join_praise(pieces: list[tuple[str, Delivery]]) -> list[tuple[str, Delivery]
 
 def plan(text: str, styles: dict[str, Delivery] = STYLES) -> list[tuple[str, Delivery]]:
     out = []
-    for p in phrases(text):
+    for p in (b for whole in phrases(text) for b in breaths(whole)):
         d = styles[kind(p)]
         if any(w in p for w in MATH) and d.length_scale < MATH_LENGTH:
             d = replace(d, length_scale=MATH_LENGTH)
