@@ -184,3 +184,11 @@ def test_written_dates_get_month_and_year_words():
 def test_join_khmer_words_keeps_breaks_after_punctuation():
     assert join_khmer_words("មិនទាន់ ត្រូវទេ កូន។ សាក បូក") == "មិនទាន់ត្រូវទេកូន។ សាកបូក"
     assert join_khmer_words("លេខ 5 និង ATM") == "លេខ 5 និង ATM"
+
+
+def test_lone_letters_in_khmer_are_spelled():
+    from samleng.text import expand_acronyms
+
+    assert expand_acronyms("ចុះ បើ n ស្មើ ប្រាំបួន វិញ?") == "ចុះ បើ អិន ស្មើ ប្រាំបួន វិញ?"
+    assert expand_acronyms("លំហាត់ B លេខ ១") == "លំហាត់ ប៊ី លេខ ១"
+    assert expand_acronyms("I am a boy.") == "I am a boy."

@@ -265,6 +265,10 @@ def english_spans(text: str) -> list[tuple[str, str]]:
 
 
 _ACRONYM = re.compile(r"(?<![A-Za-z0-9])[A-Z]{2,6}(?![A-Za-z0-9])")
+# A lone letter among Khmer words: a maths variable (n ការ៉េ) or an exercise label (លំហាត់ B).
+_LONE_LETTER = re.compile(
+    r"(?<![A-Za-z0-9'] )(?<![A-Za-z0-9'])\b[A-Za-z]\b(?![A-Za-z0-9'])(?! [A-Za-z0-9'])"
+)
 
 
 def expand_acronyms(text: str) -> str:
@@ -282,7 +286,10 @@ def expand_acronyms(text: str) -> str:
             return approved
         return " ".join(spell_letters(c) for c in m[0])
 
-    return _ACRONYM.sub(spell, text)
+    text = _ACRONYM.sub(spell, text)
+    if re.search("[\u1780-\u17ff]", text):
+        text = _LONE_LETTER.sub(lambda m: spell_letters(m[0]), text)
+    return text
 
 
 def transliterate(text: str, words: dict[str, str] = EN_KM) -> str:
