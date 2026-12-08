@@ -1,0 +1,25 @@
+from samleng.prosody import kind, phrases, plan
+
+
+def test_phrases_keep_punctuation():
+    assert phrases("ត្រូវហើយ ! ពូកែណាស់ ! ចុះប្រាំបូកបីស្មើប៉ុន្មាន ?") == [
+        "ត្រូវហើយ !",
+        "ពូកែណាស់ !",
+        "ចុះប្រាំបូកបីស្មើប៉ុន្មាន ?",
+    ]
+    assert phrases("មួយ, ពីរ… ប្អូនបន្តទៀតមើល !") == ["មួយ, ពីរ…", "ប្អូនបន្តទៀតមើល !"]
+
+
+def test_kinds():
+    assert kind("ចាស !") == "praise"
+    assert kind("អ្នកគ្រូកំពុងតែរង់ចាំជួយប្អូនធ្វើកិច្ចការផ្ទះហ្នឹងណា !") == "encourage"
+    assert kind("តើប្អូនមានអីត្រូវជួយទេ ?") == "yes_no"
+    assert kind("ចឹងវាទៅជាសែសិបបីត្រូវអត់ ?") == "yes_no"
+    assert kind("តើម្ភៃបូកសាមសិបស្មើប៉ុន្មាន ?") == "wh"
+    assert kind("មិនទាន់ត្រូវទេកូន ។") == "statement"
+
+
+def test_plan_speeds():
+    p = plan("ចាស ! តើម្ភៃបូកសាមសិបស្មើប៉ុន្មាន ?")
+    assert [d.kind for _, d in p] == ["praise", "wh"]
+    assert p[0][1].length_scale < p[1][1].length_scale

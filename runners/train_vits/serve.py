@@ -21,6 +21,9 @@ import torch
 from TTS.utils.synthesizer import Synthesizer
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
+from delivery import shape, trim
+
+from samleng.prosody import STYLES, kind
 from samleng.text import join_khmer_words, khmer_script
 
 KHMER = re.compile(r"[ក-៿]")
@@ -38,15 +41,6 @@ SYMBOLS = {
     ">": " ធំជាង ",
 }
 PAUSE_S = 0.2
-KEEP_S = 0.05
-
-
-def trim(wav: np.ndarray, sr: int) -> np.ndarray:
-    loud = np.flatnonzero(np.abs(wav) > 0.02)
-    if not len(loud):
-        return wav
-    keep = int(sr * KEEP_S)
-    return wav[max(0, loud[0] - keep) : loud[-1] + keep]
 
 
 def sentences(text: str) -> list[str]:
@@ -65,7 +59,10 @@ class Voice:
         length_scale: float,
         threads: int,
         noise_scale: float = 0.5,
+        styled: bool = False,
     ):
+        self.styled = styled
+        self.length_scale = length_scale
         torch.set_num_threads(threads)
         self.synth = Synthesizer(
             tts_checkpoint=checkpoint, tts_config_path=config, use_cuda=False
@@ -82,11 +79,17 @@ class Voice:
         parts = []
         with self.lock:
             for s in sentences(text):
+                style = STYLES[kind(s)] if self.styled else None
+                model = self.synth.tts_model
+                model.length_scale = style.length_scale if style else self.length_scale
                 torch.manual_seed(0)
                 wav = self.synth.tts(
                     join_khmer_words(khmer_script(s)), split_sentences=False
                 )
-                parts += [trim(np.asarray(wav, dtype=np.float32), self.sr), gap]
+                wav = trim(np.asarray(wav, dtype=np.float32), self.sr)
+                if style:
+                    wav = shape(wav, self.sr, style.pitch_range, style.pitch_shift)
+                parts += [wav, gap]
         buf = io.BytesIO()
         sf.write(
             buf, np.concatenate(parts or [gap]), self.sr, format="WAV", subtype="PCM_16"
@@ -138,9 +141,19 @@ def main() -> None:
     ap.add_argument("--length-scale", type=float, default=1.05)
     ap.add_argument("--threads", type=int, default=4)
     ap.add_argument("--noise-scale", type=float, default=0.5)
+    ap.add_argument(
+        "--styled",
+        action="store_true",
+        help="tutor delivery per phrase: speed, pitch range and offset (samleng.prosody)",
+    )
     args = ap.parse_args()
     voice = Voice(
-        args.checkpoint, args.config, args.length_scale, args.threads, args.noise_scale
+        args.checkpoint,
+        args.config,
+        args.length_scale,
+        args.threads,
+        args.noise_scale,
+        args.styled,
     )
     print(f"listening on 127.0.0.1:{args.port}", flush=True)
     ThreadingHTTPServer(("127.0.0.1", args.port), handler(voice)).serve_forever()

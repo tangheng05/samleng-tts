@@ -35,7 +35,11 @@ def main() -> None:
     ap.add_argument("--reference-wav", help="voice to clone (16kHz+, a few seconds)")
     ap.add_argument(
         "--prompt-text",
-        help="the reference clip's words: continue from the clip instead of starting cold",
+        help="the prompt clip's words: continue from the clip instead of starting cold",
+    )
+    ap.add_argument(
+        "--prompt-wav",
+        help="clip to continue from (its melody); default: --reference-wav. The voice stays --reference-wav",
     )
     ap.add_argument(
         "--lead",
@@ -81,7 +85,7 @@ def main() -> None:
     extra = {"reference_wav_path": args.reference_wav} if args.reference_wav else {}
     if args.prompt_text:
         extra |= {
-            "prompt_wav_path": args.reference_wav,
+            "prompt_wav_path": args.prompt_wav or args.reference_wav,
             "prompt_text": args.prompt_text,
         }
         # VoxCPM 1.x clones only by continuing the prompt clip.

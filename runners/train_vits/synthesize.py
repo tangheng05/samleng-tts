@@ -9,6 +9,7 @@ with {"id", "audio", "seconds", "gen_seconds"} per line.
 
 import argparse
 import json
+import sys
 import time
 from pathlib import Path
 
@@ -18,10 +19,32 @@ import torch
 from huggingface_hub import hf_hub_download
 from TTS.utils.synthesizer import Synthesizer
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
+
 REPO = "sengtha/khmer-tts-female-v2"
 REV = "c6fde511a839c4f20cdce96e2a35735d493030d2"
 # The v3 ONNX we benchmark bakes these in; match them so both paths sound alike.
 LENGTH_SCALE, NOISE_SCALE, NOISE_SCALE_DP = 1.15, 0.5, 0.6
+
+
+def styled(synth, text: str, sr: int, seed: int) -> np.ndarray:
+    """Phrase by phrase as the tutor server speaks: speed, then pitch shape, 0.2 s between."""
+    from delivery import shape, trim
+
+    from samleng.prosody import plan
+
+    model, parts = synth.tts_model, []
+    gap = np.zeros(int(sr * 0.2), dtype=np.float32)
+    for phrase, style in plan(text) or [(text, None)]:
+        if style:
+            model.length_scale = style.length_scale
+        torch.manual_seed(seed)
+        wav = np.asarray(synth.tts(phrase, split_sentences=False), dtype=np.float32)
+        wav = trim(wav, sr)
+        if style:
+            wav = shape(wav, sr, style.pitch_range, style.pitch_shift)
+        parts += [wav, gap]
+    return np.concatenate(parts[:-1])
 
 
 def carried(w: torch.Tensor) -> torch.Tensor:
@@ -123,6 +146,11 @@ def main() -> None:
         action="store_true",
         help="read one symbol per phoneme (models trained with train.py --phonemes)",
     )
+    ap.add_argument(
+        "--styled",
+        action="store_true",
+        help="tutor delivery per phrase (samleng.prosody): own speed, pitch range and offset",
+    )
     args = ap.parse_args()
 
     ckpt = args.checkpoint or hf_hub_download(REPO, "best_model.pth", revision=REV)
@@ -149,9 +177,13 @@ def main() -> None:
         for it in items:
             torch.manual_seed(args.seed)
             t = time.time()
-            wav = np.asarray(
-                synth.tts(speak(it["text"]), split_sentences=False), dtype=np.float32
-            )
+            if args.styled:
+                wav = styled(synth, it["text"], sr, args.seed)
+            else:
+                wav = np.asarray(
+                    synth.tts(speak(it["text"]), split_sentences=False),
+                    dtype=np.float32,
+                )
             gen = time.time() - t
             path = out_dir / f"{it['id']}.wav"
             sf.write(path, wav, sr)
