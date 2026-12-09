@@ -1,7 +1,11 @@
+import json
+from pathlib import Path
+
 from samleng.text import (
     EN_KM,
     expand_acronyms,
     join_khmer_words,
+    respell,
     train_words,
     transliterate,
     verbalize,
@@ -192,3 +196,12 @@ def test_lone_letters_in_khmer_are_spelled():
     assert expand_acronyms("ចុះ បើ n ស្មើ ប្រាំបួន វិញ?") == "ចុះ បើ អិន ស្មើ ប្រាំបួន វិញ?"
     assert expand_acronyms("លំហាត់ B លេខ ១") == "លំហាត់ ប៊ី លេខ ១"
     assert expand_acronyms("I am a boy.") == "I am a boy."
+
+
+def test_respell_uses_the_owner_list_after_joining():
+    table = json.loads(
+        (Path(__file__).parents[1] / "texts/voice_respell.json").read_text()
+    )
+    text = join_khmer_words("អរគុណ ដែលបាន កែតម្រូវ។ ឯការសិក្សា យើង ចាំ")
+    assert respell(text, table) == "អរគុណដែលបានកែតំរូវ។ ឯ ការសិក្សាយើងចាំ"
+    assert respell("ឯកសារ", table) == "ឯកសារ"

@@ -24,7 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 from delivery import shape, trim
 
 from samleng.prosody import join_praise, plan
-from samleng.text import join_khmer_words, khmer_script
+from samleng.text import join_khmer_words, khmer_script, respell
 
 KHMER = re.compile(r"[ក-៿]")
 SENTENCE_END = re.compile(r"(?<=[។?!៕])\s*|\n+")
@@ -41,6 +41,9 @@ SYMBOLS = {
     ">": " ធំជាង ",
 }
 PAUSE_S = 0.2
+RESPELL = json.loads(
+    (Path(__file__).resolve().parents[2] / "texts/voice_respell.json").read_text()
+)
 
 
 def sentences(text: str) -> list[str]:
@@ -90,7 +93,8 @@ class Voice:
                 model.length_scale = style.length_scale if style else self.length_scale
                 torch.manual_seed(0)
                 wav = self.synth.tts(
-                    join_khmer_words(khmer_script(s)), split_sentences=False
+                    respell(join_khmer_words(khmer_script(s)), RESPELL),
+                    split_sentences=False,
                 )
                 wav = trim(np.asarray(wav, dtype=np.float32), self.sr)
                 if style:
@@ -144,6 +148,11 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--checkpoint", required=True)
     ap.add_argument("--config", required=True)
+    ap.add_argument(
+        "--host",
+        default="127.0.0.1",
+        help="e.g. the Tailscale address, for the tutor server",
+    )
     ap.add_argument("--port", type=int, default=8765)
     ap.add_argument("--length-scale", type=float, default=1.05)
     ap.add_argument("--threads", type=int, default=4)
@@ -162,8 +171,8 @@ def main() -> None:
         args.noise_scale,
         not args.plain,
     )
-    print(f"listening on 127.0.0.1:{args.port}", flush=True)
-    ThreadingHTTPServer(("127.0.0.1", args.port), handler(voice)).serve_forever()
+    print(f"listening on {args.host}:{args.port}", flush=True)
+    ThreadingHTTPServer((args.host, args.port), handler(voice)).serve_forever()
 
 
 if __name__ == "__main__":

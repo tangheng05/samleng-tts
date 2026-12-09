@@ -311,6 +311,13 @@ def join_khmer_words(text: str) -> str:
     return _WORD_SPACE.sub("", text)
 
 
+def respell(text: str, table: dict[str, str]) -> str:
+    """Owner-picked spellings the student voice says better (texts/voice_respell.json); run last."""
+    for written in sorted(table, key=len, reverse=True):
+        text = text.replace(written, table[written])
+    return text
+
+
 _UNITS = {"សូន្យ": 0, "មួយ": 1, "ពីរ": 2, "បី": 3, "បួន": 4, "ប្រាំ": 5, "ដប់": 10}
 _TENS = {
     "ម្ភៃ": 20,
