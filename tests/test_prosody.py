@@ -100,3 +100,22 @@ def test_breaths_inside_long_sentences():
     assert breaths("ចាសបានតើកូន !") == ["ចាសបានតើកូន !"]
     p = plan("ចុះបើកូនបូកលេខត្រាមួយទៀតតើបានប៉ុន្មាន ?")
     assert p[0][1].pause_after == 0.1 and p[1][1].kind == "wh"
+
+
+def test_style_tag_never_in_our_text():
+    import json
+    from pathlib import Path
+
+    from samleng.prosody import STYLE_TAGS, style_tag
+
+    assert style_tag("ក !", None) == "ក !"
+    assert style_tag("ក !", "lively") == "\u17d9ក !\u17d9"
+    tags = set(STYLE_TAGS.values())
+    rows = (
+        Path("bench/khmertts_bench_v1.jsonl").read_text(encoding="utf-8").splitlines()
+    )
+    texts = [json.loads(r)["text"] for r in rows if r.strip()]
+    texts += [
+        t for f in Path("texts").glob("*.txt") for t in f.read_text().splitlines()
+    ]
+    assert texts and not any(c in t for t in texts for c in tags)

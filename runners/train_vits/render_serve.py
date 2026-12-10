@@ -19,6 +19,7 @@ def main() -> None:
     ap.add_argument("--length-scale", type=float, default=1.2)
     ap.add_argument("--styled", action="store_true")
     ap.add_argument("--styles", help="JSON overrides per phrase kind (samleng.prosody)")
+    ap.add_argument("--tag", help="style label the model was trained with, e.g. lively")
     args = ap.parse_args()
     voice = Voice(
         args.checkpoint,
@@ -28,6 +29,7 @@ def main() -> None:
         0.5,
         args.styled,
         args.styles,
+        args.tag,
     )
     args.out.mkdir(parents=True, exist_ok=True)
     rows = Path(args.manifest).read_text(encoding="utf-8").splitlines()

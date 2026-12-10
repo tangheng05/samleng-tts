@@ -27,7 +27,7 @@ REV = "c6fde511a839c4f20cdce96e2a35735d493030d2"
 LENGTH_SCALE, NOISE_SCALE, NOISE_SCALE_DP = 1.15, 0.5, 0.6
 
 
-def styled(synth, text: str, sr: int, seed: int, styles=None) -> np.ndarray:
+def styled(synth, text: str, sr: int, seed: int, styles=None, wrap=str) -> np.ndarray:
     """Phrase by phrase as the tutor server speaks: speed, pitch shape, a pause per phrase kind."""
     from delivery import shape, trim
 
@@ -38,7 +38,9 @@ def styled(synth, text: str, sr: int, seed: int, styles=None) -> np.ndarray:
         if style:
             model.length_scale = style.length_scale
         torch.manual_seed(seed)
-        wav = np.asarray(synth.tts(phrase, split_sentences=False), dtype=np.float32)
+        wav = np.asarray(
+            synth.tts(wrap(phrase), split_sentences=False), dtype=np.float32
+        )
         wav = trim(wav, sr)
         if style:
             wav = shape(wav, sr, style.pitch_range, style.pitch_shift, style.end_lift)
@@ -152,6 +154,7 @@ def main() -> None:
         help="tutor delivery per phrase (samleng.prosody): own speed, pitch range and offset",
     )
     ap.add_argument("--styles", help="JSON overrides for --styled, per phrase kind")
+    ap.add_argument("--tag", help="style label the model was trained with, e.g. lively")
     args = ap.parse_args()
 
     ckpt = args.checkpoint or hf_hub_download(REPO, "best_model.pth", revision=REV)
@@ -175,6 +178,11 @@ def main() -> None:
         styles = load_styles(args.styles)
     if args.phonemes:
         from phon import to_codes as speak
+    if args.tag:
+        from samleng.prosody import style_tag
+
+        base = speak
+        speak = lambda t: style_tag(base(t), args.tag)  # noqa: E731
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     with open(args.manifest, encoding="utf-8") as f:
@@ -184,7 +192,7 @@ def main() -> None:
             torch.manual_seed(args.seed)
             t = time.time()
             if args.styled:
-                wav = styled(synth, it["text"], sr, args.seed, styles)
+                wav = styled(synth, it["text"], sr, args.seed, styles, speak)
             else:
                 wav = np.asarray(
                     synth.tts(speak(it["text"]), split_sentences=False),

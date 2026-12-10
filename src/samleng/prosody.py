@@ -78,6 +78,18 @@ STYLES = {
 }
 
 
+# Style labels: signs that never occur in our text, put around every sentence of one style
+# in training (and at speaking time), so one model holds a calm and a lively melody.
+STYLE_TAGS = {"lively": "\u17d9"}
+
+
+def style_tag(text: str, style: str | None) -> str:
+    if not style:
+        return text
+    tag = STYLE_TAGS[style]
+    return f"{tag}{text}{tag}"
+
+
 # Sums read aloud ("ពីរបូកមួយស្មើបី") need room for every number word.
 MATH = ("បូក", "ដក", "គុណ", "ចែក", "ស្មើ", "ត្រា")
 MATH_LENGTH = 1.25

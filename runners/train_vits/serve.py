@@ -23,7 +23,7 @@ from TTS.utils.synthesizer import Synthesizer
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 from delivery import shape, trim
 
-from samleng.prosody import STYLES, join_praise, load_styles, plan
+from samleng.prosody import STYLES, join_praise, load_styles, plan, style_tag
 from samleng.text import join_khmer_words, khmer_script, respell
 
 KHMER = re.compile(r"[ក-៿]")
@@ -64,8 +64,10 @@ class Voice:
         noise_scale: float = 0.5,
         styled: bool = True,
         styles: str | None = None,
+        tag: str | None = None,
     ):
         self.styled = styled
+        self.tag = tag
         self.styles = load_styles(styles) if styles else STYLES
         self.length_scale = length_scale
         torch.set_num_threads(threads)
@@ -95,7 +97,9 @@ class Voice:
                 model.length_scale = style.length_scale if style else self.length_scale
                 torch.manual_seed(0)
                 wav = self.synth.tts(
-                    respell(join_khmer_words(khmer_script(s)), RESPELL),
+                    style_tag(
+                        respell(join_khmer_words(khmer_script(s)), RESPELL), self.tag
+                    ),
                     split_sentences=False,
                 )
                 wav = trim(np.asarray(wav, dtype=np.float32), self.sr)
@@ -171,6 +175,7 @@ def main() -> None:
         help="one speed and melody for everything, instead of the lively per-phrase delivery",
     )
     ap.add_argument("--styles", help="JSON overrides per phrase kind (samleng.prosody)")
+    ap.add_argument("--tag", help="style label the model was trained with, e.g. lively")
     args = ap.parse_args()
     voice = Voice(
         args.checkpoint,
@@ -180,6 +185,7 @@ def main() -> None:
         args.noise_scale,
         not args.plain,
         args.styles,
+        args.tag,
     )
     print(f"listening on {args.host}:{args.port}", flush=True)
     ThreadingHTTPServer((args.host, args.port), handler(voice)).serve_forever()
