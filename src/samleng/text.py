@@ -314,7 +314,9 @@ def join_khmer_words(text: str) -> str:
 def respell(text: str, table: dict[str, str]) -> str:
     """Owner-picked spellings the student voice says better (texts/voice_respell.json); run last."""
     for written in sorted(table, key=len, reverse=True):
-        text = text.replace(written, table[written])
+        # whole syllables only: not after a coeng, not before a vowel sign (ពីរ vs ពីរោះ)
+        word = re.compile(f"(?<!\u17d2){re.escape(written)}(?![\u17b6-\u17d3])")
+        text = word.sub(table[written], text)
     return text
 
 

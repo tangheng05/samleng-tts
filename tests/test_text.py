@@ -205,3 +205,5 @@ def test_respell_uses_the_owner_list_after_joining():
     text = join_khmer_words("អរគុណ ដែលបាន កែតម្រូវ។ ឯការសិក្សា យើង ចាំ")
     assert respell(text, table) == "អរគុណដែលបានកែតំរូវ។ ឯ ការសិក្សាយើងចាំ"
     assert respell("ឯកសារ", table) == "ឯកសារ"
+    assert respell("ឯការ", {"ការ": "X"}) == "ឯX"
+    assert respell("ការិយាល័យ", {"ការ": "X"}) == "ការិយាល័យ"
