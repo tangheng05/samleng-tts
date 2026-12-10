@@ -30,10 +30,12 @@ def test_load_styles(tmp_path):
     from samleng.prosody import STYLES, load_styles
 
     f = tmp_path / "s.json"
-    f.write_text('{"wh": {"length_scale": 1.1}}')
+    f.write_text('{"wh": {"length_scale": 1.1}, "statement": {"end_lift": 1.5}}')
     s = load_styles(f)
     assert s["wh"].length_scale == 1.1
+    assert s["statement"].end_lift == 1.5
     assert s["praise"] == STYLES["praise"]
+    assert all(d.end_lift == 0.0 for d in STYLES.values())
 
 
 def test_praise_glued_to_question():

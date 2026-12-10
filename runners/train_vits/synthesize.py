@@ -41,7 +41,7 @@ def styled(synth, text: str, sr: int, seed: int, styles=None) -> np.ndarray:
         wav = np.asarray(synth.tts(phrase, split_sentences=False), dtype=np.float32)
         wav = trim(wav, sr)
         if style:
-            wav = shape(wav, sr, style.pitch_range, style.pitch_shift)
+            wav = shape(wav, sr, style.pitch_range, style.pitch_shift, style.end_lift)
         pause = style.pause_after if style else 0.2
         parts += [wav, np.zeros(int(sr * pause), dtype=np.float32)]
     return np.concatenate(parts[:-1])

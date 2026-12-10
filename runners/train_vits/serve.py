@@ -23,7 +23,7 @@ from TTS.utils.synthesizer import Synthesizer
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 from delivery import shape, trim
 
-from samleng.prosody import join_praise, plan
+from samleng.prosody import STYLES, join_praise, load_styles, plan
 from samleng.text import join_khmer_words, khmer_script, respell
 
 KHMER = re.compile(r"[ក-៿]")
@@ -63,8 +63,10 @@ class Voice:
         threads: int,
         noise_scale: float = 0.5,
         styled: bool = True,
+        styles: str | None = None,
     ):
         self.styled = styled
+        self.styles = load_styles(styles) if styles else STYLES
         self.length_scale = length_scale
         torch.set_num_threads(threads)
         self.synth = Synthesizer(
@@ -84,7 +86,7 @@ class Voice:
             pieces = [
                 piece
                 for s in sentences(text)
-                for piece in (plan(s) if self.styled else [(s, None)])
+                for piece in (plan(s, self.styles) if self.styled else [(s, None)])
             ]
             if self.styled:
                 pieces = join_praise(pieces)
@@ -98,7 +100,13 @@ class Voice:
                 )
                 wav = trim(np.asarray(wav, dtype=np.float32), self.sr)
                 if style:
-                    wav = shape(wav, self.sr, style.pitch_range, style.pitch_shift)
+                    wav = shape(
+                        wav,
+                        self.sr,
+                        style.pitch_range,
+                        style.pitch_shift,
+                        style.end_lift,
+                    )
                 pause = style.pause_after if style else PAUSE_S
                 parts += [wav, np.zeros(int(self.sr * pause), dtype=np.float32)]
         buf = io.BytesIO()
@@ -162,6 +170,7 @@ def main() -> None:
         action="store_true",
         help="one speed and melody for everything, instead of the lively per-phrase delivery",
     )
+    ap.add_argument("--styles", help="JSON overrides per phrase kind (samleng.prosody)")
     args = ap.parse_args()
     voice = Voice(
         args.checkpoint,
@@ -170,6 +179,7 @@ def main() -> None:
         args.threads,
         args.noise_scale,
         not args.plain,
+        args.styles,
     )
     print(f"listening on {args.host}:{args.port}", flush=True)
     ThreadingHTTPServer((args.host, args.port), handler(voice)).serve_forever()

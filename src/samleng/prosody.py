@@ -65,6 +65,7 @@ class Delivery:
     pitch_range: float
     pitch_shift: float  # semitones, whole phrase
     pause_after: float = 0.2  # seconds of silence before the next phrase
+    end_lift: float = 0.0  # semitones added at the phrase end (ramp, last 40%)
 
 
 STYLES = {
