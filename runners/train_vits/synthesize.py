@@ -154,7 +154,9 @@ def main() -> None:
         help="tutor delivery per phrase (samleng.prosody): own speed, pitch range and offset",
     )
     ap.add_argument("--styles", help="JSON overrides for --styled, per phrase kind")
-    ap.add_argument("--tag", help="style label the model was trained with, e.g. lively")
+    ap.add_argument(
+        "--style-tag", help="style label the model was trained with: lively"
+    )
     args = ap.parse_args()
 
     ckpt = args.checkpoint or hf_hub_download(REPO, "best_model.pth", revision=REV)
@@ -178,11 +180,11 @@ def main() -> None:
         styles = load_styles(args.styles)
     if args.phonemes:
         from phon import to_codes as speak
-    if args.tag:
+    if args.style_tag:
         from samleng.prosody import style_tag
 
         base = speak
-        speak = lambda t: style_tag(base(t), args.tag)  # noqa: E731
+        speak = lambda t: style_tag(base(t), args.style_tag)  # noqa: E731
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     with open(args.manifest, encoding="utf-8") as f:

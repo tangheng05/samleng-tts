@@ -175,7 +175,9 @@ def main() -> None:
         help="one speed and melody for everything, instead of the lively per-phrase delivery",
     )
     ap.add_argument("--styles", help="JSON overrides per phrase kind (samleng.prosody)")
-    ap.add_argument("--tag", help="style label the model was trained with, e.g. lively")
+    ap.add_argument(
+        "--style-tag", help="style label the model was trained with: lively"
+    )
     args = ap.parse_args()
     voice = Voice(
         args.checkpoint,
@@ -185,7 +187,7 @@ def main() -> None:
         args.noise_scale,
         not args.plain,
         args.styles,
-        args.tag,
+        args.style_tag,
     )
     print(f"listening on {args.host}:{args.port}", flush=True)
     ThreadingHTTPServer((args.host, args.port), handler(voice)).serve_forever()
