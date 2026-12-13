@@ -236,18 +236,12 @@
   // ---------- Live training card ----------
 
   const STATES = {
-    training: { km: "កំពុងហ្វឹកហាត់", en: "Training" },
-    testing: { km: "កំពុងតេស្តម៉ូដែល", en: "Testing the model" },
-    recording: { km: "កំពុងថតសំឡេងគ្រូ", en: "Recording teacher audio" },
-    paused: { km: "ផ្អាកដើម្បីជួសជុល", en: "Paused for a fix" },
-    idle: { km: "សម្រាករវាងការហ្វឹកហាត់", en: "Between runs" },
-    offline: { km: "គ្មានសញ្ញាថ្មី", en: "No recent signal" },
-  };
-  const RUNS = {
-    distill_v2_clear: {
-      km: "កំពុងបង្រៀនម៉ូដែលខ្នាតតូចឱ្យនិយាយសំឡេងថ្មីដែលច្បាស់ជាងមុន ពីសំឡេងគ្រូរយៈពេល ៨.៥ ម៉ោង។",
-      en: "Teaching the small model a new, clearer voice from 8.5 hours of teacher audio.",
-    },
+    training: { km: "កំពុងហ្វឹកហាត់ម៉ូដែល", en: "Training the voice" },
+    testing: { km: "កំពុងពិនិត្យមើលម៉ូដែលថ្មី", en: "Checking the new model" },
+    recording: { km: "កំពុងថតសំឡេងថ្មី", en: "Recording new voice samples" },
+    paused: { km: "ផ្អាកមួយភ្លែតដើម្បីជួសជុល", en: "Paused for a fix" },
+    idle: { km: "កំពុងរង់ចាំការងារបន្ទាប់", en: "Waiting for the next job" },
+    offline: { km: "មិនមានព័ត៌មានថ្មីៗ", en: "No recent update" },
   };
   const fmt = (n) => n.toLocaleString("en-US");
   const ago = (iso) => {
@@ -267,76 +261,35 @@
     return d.toLocaleDateString(km ? "km-KH" : "en-GB", { timeZone: TZ, day: "numeric", month: "short" }) + " " + time;
   };
 
-  const LABELS = { base: { km: "ម៉ូដែលដើម", en: "Base model" }, teacher: { km: "គ្រូ", en: "Teacher" }, step: { km: "ជំហាន", en: "step" } };
+  const LABELS = { base: { km: "ចំណុចចាប់ផ្ដើម", en: "Where we started" }, teacher: { km: "គោលដៅ", en: "Target" }, step: { km: "ជំហាន", en: "step" } };
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let firstPaint = true, lastDot = null, shownPct = 0;
-  const tween = (from, to, ms, step) => {
-    if (calm || from === to) { step(to); return; }
-    const t0 = performance.now();
-    const tick = (now) => {
-      const k = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - k, 3);
-      step(from + (to - from) * e);
-      if (k < 1) requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
-  };
-  const drawEpochs = (s) => {
-    const box = $("epochs");
-    if (s.epoch == null) { box.innerHTML = ""; return; }
-    const part = Math.round((100 * s.step_in_epoch) / s.steps_per_epoch);
-    box.classList.toggle("intro", firstPaint && !calm);
-    box.innerHTML = Array.from({ length: s.epochs }, (_, n) =>
-      n < s.epoch ? `<i class="done" style="--n:${n}"></i>` : n === s.epoch ? `<i class="cur" style="--n:${n}"><b style="height:${part}%"></b></i>` : "<i></i>").join("");
-  };
+  let firstPaint = true, lastDot = null;
+
+  // The result as a ruler: one tick per 1% of letters, from where we started to the target.
   const drawGauge = (s) => {
     const box = $("gauge");
     const last = s.scores[s.scores.length - 1];
     const vals = s.scores.map((p) => p.all).concat(s.base.all ?? TEACHER_CER);
-    const hi = Math.max(...vals) + 1.5, lo = TEACHER_CER - 1.2;
+    const hi = Math.ceil(Math.max(...vals) + 1), lo = Math.floor(TEACHER_CER - 1);
     const at = (v) => (100 * (hi - v)) / (hi - lo);
-    const ref = (v, cls, label) => `<span class="g-ref ${cls}" style="left:${at(v)}%"><i></i><b>${label} <small>${v.toFixed(1)}%</small></b></span>`;
-    const start = lastDot ?? (s.base.all != null ? at(s.base.all) : 0);
-    box.innerHTML = `<span class="g-fill" style="width:${start}%"></span>`
-      + (s.base.all != null ? ref(s.base.all, "base", t(LABELS.base)) : "") + ref(TEACHER_CER, "teacher", t(LABELS.teacher))
+    const ticks = Array.from({ length: hi - lo + 1 }, (_, n) => `<span class="g-tick" style="left:${at(hi - n)}%"></span>`).join("");
+    const ref = (v, cls, label) => `<span class="g-ref ${cls}" style="left:${at(v)}%"><i></i><b>${label}<small>${v.toFixed(1)}%</small></b></span>`;
+    const from = s.base.all != null ? at(s.base.all) : 0;
+    const start = lastDot ?? from;
+    box.innerHTML = ticks
+      + `<span class="g-fill" style="left:${from}%;width:${start - from}%"></span>`
+      + (s.base.all != null ? ref(s.base.all, "start", t(LABELS.base)) : "") + ref(TEACHER_CER, "target", t(LABELS.teacher))
       + s.scores.slice(0, -1).map((p) => `<span class="g-old" style="left:${at(p.all)}%"></span>`).join("")
       + (last ? `<span class="g-now" style="left:${start}%"><i></i></span>` : "");
     put("err", last ? `${last.all.toFixed(1)}%` : "–");
-    put("errstep", last ? (km ? `នៅជំហាន ${fmt(last.step)}` : `at step ${fmt(last.step)}`) : "");
     if (!last) return;
     const target = at(last.all);
     requestAnimationFrame(() => requestAnimationFrame(() => {
       const dot = box.querySelector(".g-now"), fill = box.querySelector(".g-fill");
       if (dot) dot.style.left = target + "%";
-      if (fill) fill.style.width = target + "%";
+      if (fill) fill.style.width = Math.max(0, target - from) + "%";
     }));
     lastDot = target;
-  };
-
-  const drawLoss = (s) => {
-    const svg = $("loss");
-    if (!svg) return;
-    const pts = s.loss || [];
-    put("loss", pts.length ? pts[pts.length - 1][1].toFixed(2) : "–");
-    const W = svg.clientWidth || 400, H = svg.clientHeight || 44;
-    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-    svg.innerHTML = "";
-    if (pts.length < 2) return;
-    const ys = pts.map((p) => p[1]), lo = Math.min(...ys), hi = Math.max(...ys), span = hi - lo || 1;
-    const x = (i) => 2 + ((W - 8) * i) / (pts.length - 1);
-    const y = (v) => 4 + (H - 8) * (1 - (v - lo) / span);
-    const d = pts.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(p[1]).toFixed(1)}`).join("");
-    const ns = "http://www.w3.org/2000/svg";
-    const path = document.createElementNS(ns, "path");
-    path.setAttribute("d", d); path.setAttribute("class", "loss-line");
-    svg.append(path);
-    const dot = document.createElementNS(ns, "circle");
-    dot.setAttribute("cx", x(pts.length - 1)); dot.setAttribute("cy", y(ys[ys.length - 1])); dot.setAttribute("r", 3.5); dot.setAttribute("class", "loss-dot");
-    svg.append(dot);
-    if (!calm && firstPaint) {
-      const len = path.getTotalLength();
-      path.style.strokeDasharray = len; path.style.strokeDashoffset = len;
-      requestAnimationFrame(() => requestAnimationFrame(() => { path.style.transition = "stroke-dashoffset 1.6s cubic-bezier(.2,.65,.3,.9) .4s"; path.style.strokeDashoffset = 0; }));
-    }
   };
 
   const SVGNS = "http://www.w3.org/2000/svg";
@@ -439,6 +392,14 @@
     return li;
   };
   // The lab log comes with the live status; the running job is its first entry.
+  // Lab log: newest entries first, the rest behind one button (5 on desktop, 3 on a phone).
+  const foldLog = () => {
+    const ol = document.querySelector(".log"), btn = $("log-more");
+    if (!ol || !btn) return;
+    const hidden = ol.children.length - (matchMedia("(max-width: 720px)").matches ? 3 : 5);
+    btn.hidden = hidden <= 0;
+    btn.textContent = `${km ? "បង្ហាញទាំងអស់" : "Show older entries"} (${hidden > 0 ? (km ? String(hidden).replace(/\d/g, (x) => "០១២៣៤៥៦៧៨៩"[x]) : hidden) : 0})`;
+  };
   const drawLog = (s, state, say) => {
     const ol = document.querySelector(".log");
     if (!ol || !s.log || !s.log.length) return;
@@ -446,6 +407,7 @@
     const items = s.log.map((e) => { const p = km ? e.km || e.en : e.en; return logItem(e.date, p.title, p.text, false, e.audio); });
     if (say) items.unshift(logItem(today, t(STATES[state] || STATES.idle), say, true));
     ol.replaceChildren(...items);
+    foldLog();
   };
 
   const put = (key, text) => document.querySelectorAll(`[data-live="${key}"]`).forEach((n) => { n.textContent = text; });
@@ -459,6 +421,31 @@
     put("champ-date", km ? d.replace(/\d/g, (x) => KM_DIGITS[x]) : d);
     document.querySelectorAll('[data-live="champ-bar"]').forEach((n) => n.style.setProperty("--v", (100 * c.all / 12).toFixed(1)));
   };
+  // One bar for whatever runs now: sentences for recording and checks, steps for training.
+  const KM_NUM = (s) => String(s).replace(/\d/g, (x) => "០១២៣៤៥៦៧៨៩"[x]);
+  const num = (n) => (km ? KM_NUM(fmt(n)) : fmt(n));
+  const drawJob = (s, state, a) => {
+    const box = $("job");
+    if (!box) return;
+    let frac = null, left = "", right = "";
+    if (state === "training" && s.progress != null) {
+      frac = s.progress;
+      const pct = Math.round(100 * frac);
+      left = km ? `រួចរាល់ ${KM_NUM(pct)}%` : `${pct}% done`;
+      if (s.finish_at) right = km ? `បញ្ចប់នៅ ${KM_NUM(finish(s.finish_at))}` : `Ends ${finish(s.finish_at)}`;
+    } else if (a && a.total) {
+      frac = a.done / a.total;
+      left = km ? `${num(a.done)} ក្នុងចំណោម ${num(a.total)} ប្រយោគ` : `${fmt(a.done)} of ${fmt(a.total)} sentences`;
+    }
+    box.hidden = frac == null;
+    if (frac == null) return;
+    put("job-done", left);
+    put("job-end", right);
+    const bar = box.querySelector(".job-bar i");
+    const w = (100 * Math.min(1, Math.max(0, frac))).toFixed(1) + "%";
+    if (firstPaint && !calm) requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.width = w; }));
+    else bar.style.width = w;
+  };
   const renderLive = (s) => {
     const stale = Date.now() - Date.parse(s.updated_at) > 20 * 60000;
     const state = stale ? "offline" : s.state;
@@ -466,28 +453,9 @@
     put("state", t(STATES[state] || STATES.idle));
     put("updated", ago(s.updated_at));
     const a = !stale && s.activity, say = a && (km ? a.km || a.en : a.en);
-    document.querySelectorAll('[data-live="now"]').forEach((n) => {
-      n.hidden = !say;
-      n.textContent = say ? say + (a.total ? ` · ${fmt(a.done)} / ${fmt(a.total)}` : "") : "";
-    });
-    put("what", RUNS[s.run] ? t(RUNS[s.run]) : s.run || "");
-    if (s.step != null) {
-      put("step", fmt(s.step));
-      put("total", fmt(s.step + (s.steps_left || 0)));
-      document.querySelectorAll(".meter i").forEach((n) => { n.style.width = (100 * (s.progress || 0)).toFixed(1) + "%"; });
-      put("epoch", `${s.epoch + 1} / ${s.epochs}`);
-      put("speed", s.step_seconds ? `${s.step_seconds.toFixed(1)} s` : "–");
-      put("finish", s.finish_at && state === "training" ? finish(s.finish_at) : "–");
-    }
-    put("best", s.best ? `${s.best.all.toFixed(1)}%` : "–");
-    if (s.progress != null) {
-      const to = Math.round(100 * s.progress), from = firstPaint && !calm ? 0 : shownPct;
-      tween(from, to, firstPaint ? 1400 : 700, (v) => put("pct", Math.round(v) + "%"));
-      shownPct = to;
-    } else put("pct", "–");
-    drawEpochs(s);
+    document.querySelectorAll('[data-live="now"]').forEach((n) => { n.hidden = !say; n.textContent = say || ""; });
+    drawJob(s, state, a);
     drawGauge(s);
-    drawLoss(s);
     drawHistory(s);
     drawLog(s, state, say);
     drawChampion(s.champion);
@@ -510,6 +478,7 @@
   if (measure && phone.matches) measure.removeAttribute("open");
   const more = $("log-more");
   if (more) more.addEventListener("click", () => { document.querySelector(".log").classList.add("all"); more.remove(); });
+  foldLog();
 
   // ---------- Fonts ready: no layout jump ----------
 
