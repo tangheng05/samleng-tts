@@ -63,6 +63,8 @@ TEXTS = {
     "v10": [("math_v10", "distill_tutor_math_v10.txt", "math10")],
     # Words the owner heard said unclearly (ក្រដាស, ឫសការ៉េ…) + maths questions starting with ពីរ.
     "v11": [("hard_v11", "distill_hard_v11.txt", "hard11")],
+    # Words the live tutor says that our training text has (almost) never had (from prod transcripts).
+    "v12": [("tutorwords_v12", "distill_tutorwords_v12.txt", "tw12")],
 }
 
 
