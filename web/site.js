@@ -142,7 +142,7 @@
       const off = document.createElement("canvas");
       off.width = W; off.height = H;
       const o = off.getContext("2d");
-      let size = H * 0.8;
+      let size = H * 0.74;
       o.font = `400 ${size}px Koulen`;
       const w0 = o.measureText(WORD).width;
       if (w0 > W * 0.96) size *= (W * 0.96) / w0;
@@ -151,7 +151,7 @@
       const y = (H - (m.actualBoundingBoxAscent + m.actualBoundingBoxDescent)) / 2 + m.actualBoundingBoxAscent;
       o.fillText(WORD, m.actualBoundingBoxLeft + 2, y);
       const data = o.getImageData(0, 0, W, H).data;
-      const step = W > 900 ? 6 : W > 520 ? 5 : 4;
+      const step = W > 520 ? 5 : 4;
       pts = [];
       for (let yy = 0; yy < H; yy += step)
         for (let xx = 0; xx < W; xx += step)
@@ -192,9 +192,7 @@
       if (heroAudio) prog = heroAudio.ended || !heroAudio.duration ? (heroAudio.ended ? 0 : prog) : heroAudio.currentTime / heroAudio.duration;
       const cut = xmin + prog * (xmax - xmin);
       ctx.clearRect(0, 0, W, H);
-      const lit = new Path2D(), dim = new Path2D(), glow = [new Path2D(), new Path2D(), new Path2D()];
-      const idle = !still && prog === 0 && level < 0.02;
-      const sweep = xmin - 160 + ((t / 5000) % 1) * (xmax - xmin + 480);
+      const lit = new Path2D(), dim = new Path2D();
       for (const p of pts) {
         if (!still) {
           const dx = p.x - mouse.x, dy = p.y - mouse.y, d2 = dx * dx + dy * dy;
@@ -205,15 +203,12 @@
           p.vx *= 0.8; p.vy *= 0.8; p.x += p.vx; p.y += p.vy;
         }
         const on = prog > 0 && p.hx <= cut;
-        const near = idle ? Math.max(0, 1 - Math.abs(p.hx - sweep) / 110) : 0;
-        const r = on ? 1.7 + level * 0.9 : 1.45 + near * 0.5;
-        const path = on ? lit : near > 0.12 ? glow[Math.min(2, Math.floor(near * 3))] : dim;
+        const r = on ? 1.7 + level * 0.9 : 1.45;
+        const path = on ? lit : dim;
         path.moveTo(p.x + r, p.y); path.arc(p.x, p.y, r, 0, 6.2832);
       }
       ctx.globalAlpha = 0.42; ctx.fillStyle = colors.fg; ctx.fill(dim);
-      ctx.fillStyle = colors.accent;
-      glow.forEach((g, i) => { ctx.globalAlpha = 0.3 + i * 0.3; ctx.fill(g); });
-      ctx.globalAlpha = 1; ctx.fill(lit);
+      ctx.globalAlpha = 1; ctx.fillStyle = colors.accent; ctx.fill(lit);
       requestAnimationFrame(frame);
     };
 
