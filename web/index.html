@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&amp;family=Kantumruy+Pro:wght@300..700&amp;family=Koulen&amp;display=swap">
-  <link rel="stylesheet" href="/styles.css?v=20261213f">
+  <link rel="stylesheet" href="/styles.css?v=20261213g">
 </head>
 <body data-theme="paper" data-lang="en" data-status="https://gist.githubusercontent.com/tangheng05/88470c558a887022f9c8f72951895528/raw/status.json">
 <script>
@@ -65,10 +65,7 @@
       <canvas class="field rv" id="field" style="--dl:.35s" aria-hidden="true"></canvas>
       <div class="hp rv" id="hp" style="--dl:.4s">
         <button type="button" class="play" aria-label="Play the sample"><svg class="i-play" viewBox="0 0 16 16"><path d="M4 2.5v11l9.5-5.5z" fill="currentColor"/></svg><svg class="i-pause" viewBox="0 0 16 16"><path d="M4 2.5h3v11H4zm5 0h3v11H9z" fill="currentColor"/></svg></button>
-        <div class="hp-main">
-          <div class="wf" id="hp-wf"></div>
-          <p class="hp-say" id="hp-say" lang="km"></p>
-        </div>
+        <span class="hp-label">Hear our latest voice</span>
       </div>
     </div>
 
@@ -138,26 +135,23 @@
     <div class="wrap">
       <header class="sec-head grid">
         <p class="sec-tag t-label rv">(03) How it works</p>
-        <h2 class="t-h2 mask"><span class="in-mask">A big teacher,<br>a small student</span></h2>
+        <h2 class="t-h2 mask"><span class="in-mask">A big model teaches<br>a small one</span></h2>
       </header>
       <ol class="steps grid">
         <li class="step rv">
-          <div class="viz viz-read"><p lang="km">ខ្ញុំរីករាយណាស់ដែលបានជួបអ្នក។</p><span class="viz-arrow"></span><div class="viz-wave"><i style="height:22%"></i><i style="height:48%"></i><i style="height:70%"></i><i style="height:36%"></i><i style="height:90%"></i><i style="height:58%"></i><i style="height:30%"></i><i style="height:76%"></i><i style="height:100%"></i><i style="height:52%"></i><i style="height:82%"></i><i style="height:40%"></i><i style="height:64%"></i><i style="height:28%"></i><i style="height:86%"></i><i style="height:46%"></i><i style="height:72%"></i><i style="height:34%"></i><i style="height:56%"></i><i style="height:20%"></i><i style="height:60%"></i><i style="height:88%"></i><i style="height:42%"></i><i style="height:68%"></i><i style="height:26%"></i></div></div>
-          <p class="fig"><b>9,042</b><span>sentences read by the teacher</span></p>
-          <h3 class="t-h3">The teacher reads</h3>
-          <p class="t-small">VoxCPM2, a 2-billion-parameter model, reads every sentence in one fixed voice.</p>
+          <p class="fig"><b>59,000</b><span>clips recorded</span></p>
+          <h3 class="t-h3">The big model reads</h3>
+          <p class="t-small">VoxCPM2, a 2-billion-parameter model, reads Khmer sentences aloud in one fixed voice.</p>
         </li>
         <li class="step rv" style="--dl:.1s">
-          <div class="viz viz-check"><div class="dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="out"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="out"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="out"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="out"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="out"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="out"></i><i></i><i></i><i></i><i></i><i></i></div><p class="viz-key"><i></i>One dot = 100 clips<i class="out"></i>rejected</p></div>
-          <p class="fig"><b>574</b><span>clips thrown out</span></p>
+          <p class="fig"><b>21.5 h</b><span>kept for training</span></p>
           <h3 class="t-h3">Every clip is checked</h3>
-          <p class="t-small">A speech recognizer and a native ear reject clips that are misread, off-voice or too fast. 8,468 clips (8.5 hours) are kept.</p>
+          <p class="t-small">A speech recognizer and a native speaker’s ear drop clips that are misread, off-voice or rushed.</p>
         </li>
         <li class="step rv" style="--dl:.2s">
-          <div class="viz viz-size"><div><span class="big"></span><small>Teacher · 2B</small></div><div><span class="small"></span><small>Student · 36M</small></div></div>
-          <p class="fig"><b>56×</b><span>smaller than the teacher</span></p>
-          <h3 class="t-h3">The student learns the voice</h3>
-          <p class="t-small">A 36-million-parameter model learns from the kept clips and runs faster than real time on a regular CPU.</p>
+          <p class="fig"><b>36 M</b><span>parameters, 56× smaller</span></p>
+          <h3 class="t-h3">Samleng learns the voice</h3>
+          <p class="t-small">The small model learns from the kept clips and speaks faster than real time on an ordinary computer.</p>
         </li>
       </ol>
     </div>
@@ -229,6 +223,6 @@
   <p class="ft-credit">Built on <a class="u" href="https://huggingface.co/sengtha/khmer-tts-female-v2">sengtha/khmer-tts-female-v2</a> (CC BY-SA 4.0, trained on DDD-Cambodia data) · Teacher <a class="u" href="https://huggingface.co/openbmb/VoxCPM2">VoxCPM2</a> (Apache-2.0) · ASR <a class="u" href="https://huggingface.co/seanghay/Qwen3-ASR-0.6B-Khmer">Qwen3-ASR-Khmer</a> (Apache-2.0)</p>
 </footer>
 
-<script src="/site.js?v=20261213f" defer></script>
+<script src="/site.js?v=20261213g" defer></script>
 </body>
 </html>

@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&amp;family=Kantumruy+Pro:wght@300..700&amp;family=Koulen&amp;display=swap">
-  <link rel="stylesheet" href="/styles.css?v=20261213f">
+  <link rel="stylesheet" href="/styles.css?v=20261213g">
 </head>
 <body data-theme="paper" data-lang="km" data-status="https://gist.githubusercontent.com/tangheng05/88470c558a887022f9c8f72951895528/raw/status.json">
 <script>
@@ -65,10 +65,7 @@
       <canvas class="field rv" id="field" style="--dl:.35s" aria-hidden="true"></canvas>
       <div class="hp rv" id="hp" style="--dl:.4s">
         <button type="button" class="play" aria-label="ស្ដាប់គំរូ"><svg class="i-play" viewBox="0 0 16 16"><path d="M4 2.5v11l9.5-5.5z" fill="currentColor"/></svg><svg class="i-pause" viewBox="0 0 16 16"><path d="M4 2.5h3v11H4zm5 0h3v11H9z" fill="currentColor"/></svg></button>
-        <div class="hp-main">
-          <div class="wf" id="hp-wf"></div>
-          <p class="hp-say" id="hp-say" lang="km"></p>
-        </div>
+        <span class="hp-label">ស្ដាប់សំឡេងថ្មីបំផុតរបស់យើង</span>
       </div>
     </div>
 
@@ -138,26 +135,23 @@
     <div class="wrap">
       <header class="sec-head grid">
         <p class="sec-tag t-label rv">(០៣) របៀបដំណើរការ</p>
-        <h2 class="t-h2 mask" lang="en"><span class="in-mask">A big teacher,<br>a small student</span></h2>
+        <h2 class="t-h2 mask" lang="en"><span class="in-mask">A big model teaches<br>a small one</span></h2>
       </header>
       <ol class="steps grid">
         <li class="step rv">
-          <div class="viz viz-read"><p lang="km">ខ្ញុំរីករាយណាស់ដែលបានជួបអ្នក។</p><span class="viz-arrow"></span><div class="viz-wave"><i style="height:22%"></i><i style="height:48%"></i><i style="height:70%"></i><i style="height:36%"></i><i style="height:90%"></i><i style="height:58%"></i><i style="height:30%"></i><i style="height:76%"></i><i style="height:100%"></i><i style="height:52%"></i><i style="height:82%"></i><i style="height:40%"></i><i style="height:64%"></i><i style="height:28%"></i><i style="height:86%"></i><i style="height:46%"></i><i style="height:72%"></i><i style="height:34%"></i><i style="height:56%"></i><i style="height:20%"></i><i style="height:60%"></i><i style="height:88%"></i><i style="height:42%"></i><i style="height:68%"></i><i style="height:26%"></i></div></div>
-          <p class="fig"><b>9,042</b><span>ប្រយោគដែលគ្រូបានអាន</span></p>
-          <h3 class="t-h3">គ្រូអានប្រយោគរាប់ពាន់</h3>
-          <p class="t-small">VoxCPM2 (2 ពាន់លានប៉ារ៉ាម៉ែត្រ) អានប្រយោគនីមួយៗដោយសំឡេងតែមួយ។</p>
+          <p class="fig"><b>៥៩,០០០</b><span>ឃ្លីបដែលបានថត</span></p>
+          <h3 class="t-h3">ម៉ូដែលធំអានឱ្យស្ដាប់</h3>
+          <p class="t-small">VoxCPM2 ជាម៉ូដែលទំហំ ២ ពាន់លានប៉ារ៉ាម៉ែត្រ អានប្រយោគខ្មែរចេញជាសំឡេង ដោយប្រើសំឡេងតែមួយ។</p>
         </li>
         <li class="step rv" style="--dl:.1s">
-          <div class="viz viz-check"><div class="dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="out"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="out"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="out"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="out"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="out"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="out"></i><i></i><i></i><i></i><i></i><i></i></div><p class="viz-key"><i></i>មួយចំណុច = ១០០ ឃ្លីប<i class="out"></i>កាត់ចោល</p></div>
-          <p class="fig"><b>574</b><span>ឃ្លីបត្រូវបានកាត់ចោល</span></p>
-          <h3 class="t-h3">ពិនិត្យរាល់ឃ្លីប</h3>
-          <p class="t-small">ASR និងអ្នកស្ដាប់ជនជាតិខ្មែរ បានជម្រុះចេញនូវឃ្លីបណាដែលអានខុស សំឡេងប្លែក ឬលឿនពេក។ នៅសល់ ៨,៤៦៨ ឃ្លីប (៨.៥ ម៉ោង)។</p>
+          <p class="fig"><b>២១.៥ ម៉ោង</b><span>ដែលរក្សាទុកសម្រាប់ហ្វឹកហាត់</span></p>
+          <h3 class="t-h3">យើងពិនិត្យរាល់ឃ្លីប</h3>
+          <p class="t-small">យើងប្រើកម្មវិធីស្គាល់សំឡេង និងត្រចៀកអ្នកនិយាយភាសាខ្មែរផ្ទាល់ ដើម្បីជម្រុះចោលឃ្លីបណាដែលអានខុស សំឡេងប្លែក ឬនិយាយលឿនពេក។</p>
         </li>
         <li class="step rv" style="--dl:.2s">
-          <div class="viz viz-size"><div><span class="big"></span><small>គ្រូ · 2B</small></div><div><span class="small"></span><small>សិស្ស · 36M</small></div></div>
-          <p class="fig"><b>56×</b><span>តូចជាងគ្រូ</span></p>
-          <h3 class="t-h3">សិស្សរៀនពីគ្រូ</h3>
-          <p class="t-small">ម៉ូដែល 36 លានប៉ារ៉ាម៉ែត្រ រៀនតាមសំឡេងនោះ ហើយដំណើរការលឿនជាងពេលវេលាជាក់ស្ដែង លើ CPU ធម្មតា។</p>
+          <p class="fig"><b>៣៦ លាន</b><span>ប៉ារ៉ាម៉ែត្រ តូចជាង ៥៦ ដង</span></p>
+          <h3 class="t-h3">Samleng រៀនសំឡេងនោះ</h3>
+          <p class="t-small">ម៉ូដែលតូចនេះរៀនពីឃ្លីបដែលយើងរក្សាទុក ហើយអាចនិយាយលឿនជាងពេលវេលាជាក់ស្ដែង នៅលើកុំព្យូទ័រធម្មតា។</p>
         </li>
       </ol>
     </div>
@@ -229,6 +223,6 @@
   <p class="ft-credit">ផ្អែកលើ <a class="u" href="https://huggingface.co/sengtha/khmer-tts-female-v2">sengtha/khmer-tts-female-v2</a> (CC BY-SA 4.0, ហ្វឹកហាត់លើទិន្នន័យ DDD-Cambodia) · គ្រូ <a class="u" href="https://huggingface.co/openbmb/VoxCPM2">VoxCPM2</a> (Apache-2.0) · ASR <a class="u" href="https://huggingface.co/seanghay/Qwen3-ASR-0.6B-Khmer">Qwen3-ASR-Khmer</a> (Apache-2.0)</p>
 </footer>
 
-<script src="/site.js?v=20261213f" defer></script>
+<script src="/site.js?v=20261213g" defer></script>
 </body>
 </html>

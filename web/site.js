@@ -101,21 +101,21 @@
   };
   let heroAudio = null;
   const heroPlayer = (s) => {
-    const clip = s.hero || s.clips.samleng, root = $("hp"), wf = $("hp-wf");
-    $("hp-say").textContent = s.text;
-    wf.innerHTML = clip.peaks.map((v) => `<i style="height:${Math.max(6, v)}%"></i>`).join("");
-    const cells = [...wf.children];
+    const clip = s.hero || s.clips.samleng, root = $("hp");
+    const bar = document.createElement("i");
+    root.appendChild(Object.assign(document.createElement("span"), { className: "hp-prog" })).appendChild(bar);
     const audio = new Audio(s.hero ? `/audio/hero/${s.id}.m4a` : `/audio/samleng/${s.id}.m4a`);
     audio.preload = "none";
     solo(audio);
     heroAudio = audio;
-    const paint = (frac) => cells.forEach((c, n) => c.classList.toggle("done", n < frac * cells.length));
+    const paint = (frac) => { bar.style.width = (100 * Math.min(1, frac)).toFixed(1) + "%"; };
     audio.addEventListener("timeupdate", () => paint(audio.currentTime / (audio.duration || clip.seconds)));
     audio.addEventListener("play", () => root.classList.add("on"));
     audio.addEventListener("pause", () => root.classList.remove("on"));
     audio.addEventListener("ended", () => { root.classList.remove("on"); paint(0); });
-    root.querySelector(".play").addEventListener("click", () => (audio.paused ? audio.play() : audio.pause()));
-    wf.addEventListener("click", () => audio.play());
+    const toggle = () => (audio.paused ? audio.play() : audio.pause());
+    root.querySelector(".play").addEventListener("click", toggle);
+    root.querySelector(".hp-label").addEventListener("click", toggle);
   };
 
   // ---------- Voice field: the Khmer word as dots that react to the mouse and the voice ----------
