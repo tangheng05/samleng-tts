@@ -29,10 +29,10 @@
   // ---------- 01 Listen ----------
 
   const SYSTEMS = {
-    base: { name: { km: "ម៉ូដែលដើម", en: "Base model" }, sub: { km: "មុនពេលយើងហ្វឹកហាត់", en: "Before our training" } },
-    samleng: { name: { km: "Samleng v1", en: "Samleng v1" }, sub: { km: "36 លានប៉ារ៉ាម៉ែត្រ · ដំណើរការលើ CPU", en: "36M parameters · runs on a CPU" } },
-    latest: { name: { km: "Samleng ថ្មីបំផុត", en: "Samleng, latest" }, sub: { km: "សំឡេងស្ងប់ថ្មី · កំពុងហ្វឹកហាត់", en: "New calm voice · in training" } },
-    teacher: { name: { km: "គ្រូ · VoxCPM2", en: "Teacher · VoxCPM2" }, sub: { km: "2 ពាន់លានប៉ារ៉ាម៉ែត្រ · ត្រូវការ GPU", en: "2B parameters · needs a GPU" } },
+    base: { name: { km: "ម៉ូដែលដើម", en: "Base model" }, sub: { km: "ចំណុចចាប់ផ្ដើមរបស់យើង", en: "Where we started" } },
+    samleng: { name: { km: "Samleng v1", en: "Samleng v1" }, sub: { km: "ជំនាន់ដំបូងរបស់យើង", en: "Our first version" } },
+    latest: { name: { km: "Samleng ថ្មីបំផុត", en: "Samleng, latest" }, sub: { km: "ល្អបំផុតរបស់យើងថ្ងៃនេះ", en: "Our best today" } },
+    teacher: { name: { km: "VoxCPM2", en: "VoxCPM2" }, sub: { km: "ម៉ូដែលធំដែលយើងរៀនតាម", en: "The big model we learn from" } },
   };
   const SAMPLES = {
     "pure-34": { title: { km: "សុភាសិតខ្មែរ", en: "A Khmer proverb" }, en: "“When the water rises, fish eat ants; when it falls, ants eat fish.”" },
@@ -47,7 +47,6 @@
   };
   const clock = (sec) => `${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).padStart(2, "0")}`;
   const ICONS = '<svg class="i-play" viewBox="0 0 16 16"><path d="M4 2.5v11l9.5-5.5z" fill="currentColor"/></svg><svg class="i-pause" viewBox="0 0 16 16"><path d="M4 2.5h3v11H4zm5 0h3v11H9z" fill="currentColor"/></svg>';
-  const SCORE = { km: "ពិន្ទុអ្នកស្ដាប់", en: "listener score" };
 
   let audios = [];
   const stopAll = () => audios.forEach((a) => { a.pause(); a.currentTime = 0; });
@@ -66,10 +65,9 @@
       row.className = "player" + (key === "latest" ? " ours" : "");
       const bars = clip.peaks.map((v) => `<i style="height:${Math.max(6, v)}%"></i>`).join("");
       row.innerHTML = `<button type="button" class="play" aria-label="${t(sys.name)}">${ICONS}</button>
-        <div class="who"><b>${t(sys.name)}</b></div>
+        <div class="who"><b>${t(sys.name)}</b><small>${t(sys.sub)}</small></div>
         <div class="wave-box"><div class="wf" style="width:${(100 * clip.seconds) / longest}%">${bars}</div></div>
-        <span class="len num">${clock(clip.seconds)}</span>
-        <span class="score">${clip.score == null ? "" : `<b class="num" title="${t(SCORE)}">${clip.score}<small> / 5</small></b>`}</span>`;
+        <span class="len num">${clock(clip.seconds)}</span>`;
       const audio = new Audio(`/audio/${key}/${s.id}.m4a`);
       audio.preload = "none";
       solo(audio);
@@ -99,8 +97,7 @@
   };
 
   fetch("/data/samples.json").then((r) => r.json()).then((samples) => {
-    $("picks").innerHTML = samples.map((s, i) => `<li><button type="button" class="pick" data-i="${i}" aria-pressed="false">
-      <span class="t-h3">${t(SAMPLES[s.id].title)}</span><span class="bar"></span></button></li>`).join("");
+    $("picks").innerHTML = samples.map((s, i) => `<li><button type="button" class="pick" data-i="${i}" aria-pressed="false">${t(SAMPLES[s.id].title)}</button></li>`).join("");
     document.querySelectorAll(".pick").forEach((b) => b.addEventListener("click", () => showSample(samples[b.dataset.i], b.dataset.i)));
     showSample(samples[0], 0);
     heroPlayer(samples[0]);
