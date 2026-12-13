@@ -120,7 +120,16 @@ svg { display: block; }
 
 /* ---------- Hero: one headline, one sample, one status line ---------- */
 
-.hero { min-height: 100svh; display: flex; flex-direction: column; }
+.hero { position: relative; isolation: isolate; min-height: 100svh; display: flex; flex-direction: column; }
+.spectro { position: absolute; inset: 0; z-index: -1; pointer-events: none; background: url(/img/spectro.webp) 0 56% / auto 340px repeat-x; opacity: .14; transition: opacity 1.2s var(--ease);
+  -webkit-mask-image: linear-gradient(transparent 18%, #000 46%, #000 66%, transparent 92%), linear-gradient(90deg, transparent, #000 14%, #000 50%, rgba(0,0,0,.3) 66%, rgba(0,0,0,.3) 88%, transparent);
+  -webkit-mask-composite: source-in; mask-image: linear-gradient(transparent 18%, #000 46%, #000 66%, transparent 92%), linear-gradient(90deg, transparent, #000 14%, #000 50%, rgba(0,0,0,.3) 66%, rgba(0,0,0,.3) 88%, transparent); mask-composite: intersect;
+  animation: spectro-drift 140s linear infinite; }
+body.speaking .spectro { opacity: .3; }
+[data-theme="paper"] .spectro { opacity: .16; }
+[data-theme="paper"] body.speaking .spectro, body.speaking[data-theme="paper"] .spectro { opacity: .28; }
+@keyframes spectro-drift { to { background-position-x: -3083px; } }
+@media (prefers-reduced-motion: reduce) { .spectro { animation: none; } }
 .hero-body { flex: 1; align-items: start; align-content: center; padding-top: 24px; padding-bottom: clamp(64px, 12vh, 140px); row-gap: 56px; }
 .hero-copy { grid-column: 1 / 7; }
 .hero-h { color: var(--title); font: 700 clamp(40px, 5vw, 78px)/1.02 "Mona Sans", sans-serif; font-stretch: 85%; letter-spacing: -.025em; max-width: 13em; text-wrap: balance; }

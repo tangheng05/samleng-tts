@@ -110,8 +110,8 @@
     heroAudio = audio;
     const paint = (frac) => { bar.style.width = (100 * Math.min(1, frac)).toFixed(1) + "%"; };
     audio.addEventListener("timeupdate", () => paint(audio.currentTime / (audio.duration || clip.seconds)));
-    audio.addEventListener("play", () => root.classList.add("on"));
-    audio.addEventListener("pause", () => root.classList.remove("on"));
+    audio.addEventListener("play", () => { root.classList.add("on"); body.classList.add("speaking"); });
+    audio.addEventListener("pause", () => { root.classList.remove("on"); body.classList.remove("speaking"); });
     audio.addEventListener("ended", () => { root.classList.remove("on"); paint(0); });
     const toggle = () => (audio.paused ? audio.play() : audio.pause());
     root.querySelector(".play").addEventListener("click", toggle);
