@@ -121,12 +121,12 @@ svg { display: block; }
 /* ---------- Hero: one headline, one sample, one status line ---------- */
 
 .hero { min-height: 100svh; display: flex; flex-direction: column; }
-.hero-body { flex: 1; align-items: start; padding-top: clamp(40px, 9vh, 110px); padding-bottom: clamp(64px, 12vh, 140px); row-gap: 56px; }
+.hero-body { flex: 1; align-items: start; align-content: space-between; padding-top: clamp(40px, 9vh, 110px); padding-bottom: clamp(64px, 12vh, 140px); row-gap: 56px; }
 .hero-copy { grid-column: 1 / 7; }
 .hero-h { color: var(--title); font: 700 clamp(40px, 5vw, 78px)/1.02 "Mona Sans", sans-serif; font-stretch: 85%; letter-spacing: -.025em; max-width: 13em; text-wrap: balance; }
 [data-lang="km"] .hero-h { font: 400 clamp(36px, 4.6vw, 72px)/1.45 "Koulen", sans-serif; letter-spacing: 0; }
 .hero-copy .t-body { max-width: 30em; margin-top: 24px; font-size: 19px; text-wrap: pretty; }
-.field { display: block; width: 100%; max-width: 640px; height: clamp(150px, 14vw, 210px); margin-top: 48px; margin-left: -2px; cursor: pointer; touch-action: pan-y; }
+.field { grid-column: 1 / -1; display: block; width: 100%; height: clamp(220px, 29vw, 440px); margin-top: -24px; cursor: pointer; touch-action: pan-y; }
 @media (min-width: 721px) {
   .hp { margin-top: 18px; }
 }
