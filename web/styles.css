@@ -121,16 +121,16 @@ svg { display: block; }
 /* ---------- Hero: one headline, one sample, one status line ---------- */
 
 .hero { min-height: 100svh; display: flex; flex-direction: column; }
-.hero-body { flex: 1; align-items: center; padding-top: 24px; padding-bottom: clamp(64px, 12vh, 140px); row-gap: 56px; }
+.hero-body { flex: 1; align-items: start; padding-top: clamp(40px, 9vh, 110px); padding-bottom: clamp(64px, 12vh, 140px); row-gap: 56px; }
 .hero-copy { grid-column: 1 / 7; }
 .hero-h { color: var(--title); font: 700 clamp(40px, 5vw, 78px)/1.02 "Mona Sans", sans-serif; font-stretch: 85%; letter-spacing: -.025em; max-width: 13em; text-wrap: balance; }
 [data-lang="km"] .hero-h { font: 400 clamp(36px, 4.6vw, 72px)/1.45 "Koulen", sans-serif; letter-spacing: 0; }
 .hero-copy .t-body { max-width: 28em; margin-top: 24px; font-size: 19px; }
-.field { display: block; width: 100%; max-width: 640px; height: clamp(170px, 16vw, 240px); margin-top: 34px; margin-left: -2px; cursor: pointer; touch-action: pan-y; }
+.field { display: block; width: 100%; max-width: 640px; height: clamp(150px, 14vw, 210px); margin-top: 48px; margin-left: -2px; cursor: pointer; touch-action: pan-y; }
 @media (min-width: 721px) {
   .hp { margin-top: 18px; }
 }
-.hp { position: relative; display: inline-flex; align-items: center; gap: 16px; margin-top: 40px; }
+.hp { position: relative; display: inline-flex; align-items: center; gap: 16px; margin-top: 32px; }
 .hp-label { font: 500 16px/1.4 var(--body); color: var(--fg-2); }
 .hp-prog { position: absolute; left: 64px; right: 0; bottom: -8px; height: 2px; }
 .hp-prog i { display: block; height: 100%; width: 0; background: var(--accent); }
@@ -142,7 +142,7 @@ svg { display: block; }
 .wf { display: flex; align-items: center; justify-content: space-between; gap: 2px; cursor: pointer; }
 .wf i { flex: 0 1 3px; min-width: 1px; border-radius: 2px; transition: background-color .15s; }
 
-.run { grid-column: 8 / 13; padding-left: clamp(24px, 3vw, 48px); border-left: 1px solid var(--rule); }
+.run { grid-column: 8 / 13; margin-top: 14px; padding-left: clamp(24px, 3vw, 48px); border-left: 1px solid var(--rule); }
 .run-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .run-now { margin-top: 16px; max-width: 34em; font: 400 17px/1.5 var(--body); color: var(--fg); }
 /* Live card: one line of status, one bar for the running job, one ruler for the result */
