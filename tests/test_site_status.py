@@ -9,6 +9,7 @@ from samleng.site_status import (
     new_best_entries,
     parse_train_log,
     step_scores,
+    voice_entries,
 )
 
 LOG = """\
@@ -185,3 +186,25 @@ def test_champion_summary():
     }
     assert champion_summary(STATE["history"][0]) is None
     assert champion_summary({}) is None
+
+
+def test_voice_switches_become_entries_unless_written(tmp_path):
+    h = tmp_path / "voice_history.jsonl"
+    h.write_text(
+        '{"date": "2026-12-13", "voice": "label3 4000", "won": 5, "lost": 2, "same": 1}\n'
+    )
+    (tmp_path / "label3-4000").mkdir()
+    [e] = voice_entries(h, tmp_path)
+    assert (
+        "won a blind listening test against the AI tutor's voice 5 to 2 (1 the same)"
+        in e["en"]["text"]
+    )
+    assert "៥ ទល់ ២" in e["km"]["text"]
+    assert e["audio"][0]["src"] == "label3-4000"
+    f = tmp_path / "log.jsonl"
+    assert lab_log(f, [e])[0]["en"]["title"] == "New tutor voice"
+    f.write_text(
+        '{"date": "2026-12-13", "voice": "label3 4000", "en": {"title": "Ours"}}\n'
+    )
+    assert [r["en"]["title"] for r in lab_log(f, [e])] == ["Ours"]
+    assert voice_entries(tmp_path / "missing.jsonl") == []

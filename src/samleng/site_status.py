@@ -95,10 +95,48 @@ def new_best_entries(state: dict, clips: Path | None = None) -> list[dict]:
     return out
 
 
+NEW_VOICE = {
+    "en": (
+        "New tutor voice",
+        "A new model won a blind listening test against the AI tutor's voice"
+        " {won} to {lost} ({same} the same), so it is now the tutor's voice.",
+    ),
+    "km": (
+        "សំឡេងគ្រូ AI ថ្មី",
+        "ម៉ូដែលថ្មីមួយបានឈ្នះសំឡេងគ្រូ AI {won} ទល់ {lost} (ដូចគ្នា {same})"
+        " ក្នុងការស្ដាប់ប្រៀបធៀបដោយមិនដឹងថាមួយណាជាមួយណា ដូច្នេះឥឡូវនេះ វាជាសំឡេងរបស់គ្រូ AI។",
+    ),
+}
+
+
+def voice_entries(path: Path, clips: Path | None = None) -> list[dict]:
+    """One lab-log entry per tutor-voice switch in voice_history.jsonl (written by ops/switch_voice.sh)."""
+    if not path.exists():
+        return []
+    out = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        v = json.loads(line)
+        e = {"date": v["date"], "voice": v["voice"]}
+        for lang, (title, text) in NEW_VOICE.items():
+            text = text.format(won=v["won"], lost=v["lost"], same=v["same"])
+            e[lang] = {
+                "title": title,
+                "text": text.translate(KM_DIGITS) if lang == "km" else text,
+            }
+        label = v["voice"].replace(" ", "-")
+        if clips and (clips / label).is_dir():
+            e["audio"] = [{"src": label, "en": "Tutor voice", "km": "សំឡេងគ្រូ AI"}]
+        out.append(e)
+    return out
+
+
 def lab_log(path: Path, auto: list[dict] = ()) -> list[dict]:
     """The page's lab log, newest first: one JSON line per entry with date, en and km (title, text).
 
-    `auto` entries (new best models) are dropped when a written entry names the same champion.
+    `auto` entries (new best models, voice switches) are dropped when a written entry names
+    the same champion or voice.
     """
     rows = (
         [
@@ -109,8 +147,8 @@ def lab_log(path: Path, auto: list[dict] = ()) -> list[dict]:
         if path.exists()
         else []
     )
-    written = {r.get("champion") for r in rows}
-    rows += [e for e in auto if e["champion"] not in written]
+    written = {r.get(k) for r in rows for k in ("champion", "voice")} - {None}
+    rows += [e for e in auto if (e.get("champion") or e.get("voice")) not in written]
     return sorted(rows, key=lambda r: r["date"], reverse=True)
 
 

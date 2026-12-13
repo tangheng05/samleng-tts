@@ -19,6 +19,7 @@ from samleng.site_status import (
     new_best_entries,
     parse_train_log,
     step_scores,
+    voice_entries,
 )
 
 EVAL = OUTPUT_DIR / "train" / "eval"
@@ -69,6 +70,11 @@ def main() -> None:
     )
     ap.add_argument("--jobs", type=Path, default=Path.home() / "samleng-jobs")
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument(
+        "--voices",
+        type=Path,
+        default=Path.home() / "samleng-ops" / "voice_history.jsonl",
+    )
     args = ap.parse_args()
     job = next(iter(sorted((args.jobs / "running").glob("*.sh"))), None)
     info = job_info(job.read_text(errors="replace")) if job else {}
@@ -87,7 +93,8 @@ def main() -> None:
     status["champion"] = champion_summary(state)
     status["log"] = lab_log(
         ROOT / "ops" / "site_log.jsonl",
-        new_best_entries(state, ROOT / "web" / "audio" / "log"),
+        new_best_entries(state, ROOT / "web" / "audio" / "log")
+        + voice_entries(args.voices, ROOT / "web" / "audio" / "log"),
     )
     args.out.parent.mkdir(parents=True, exist_ok=True)
     tmp = args.out.with_suffix(".tmp")
