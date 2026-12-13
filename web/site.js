@@ -45,7 +45,6 @@
     pure: { km: "ខ្មែរសុទ្ធ", en: "Pure Khmer" }, numbers: { km: "លេខ", en: "Numbers" },
     names: { km: "ឈ្មោះ", en: "Names" }, mixed: { km: "ខ្មែរ–អង់គ្លេស", en: "Khmer–English" },
   };
-  const clock = (sec) => `${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).padStart(2, "0")}`;
   const ICONS = '<svg class="i-play" viewBox="0 0 16 16"><path d="M4 2.5v11l9.5-5.5z" fill="currentColor"/></svg><svg class="i-pause" viewBox="0 0 16 16"><path d="M4 2.5h3v11H4zm5 0h3v11H9z" fill="currentColor"/></svg>';
 
   let audios = [];
@@ -58,38 +57,29 @@
     $("say-en").textContent = km ? "" : SAMPLES[s.id].en;
     const players = $("players");
     players.innerHTML = "";
-    const longest = Math.max(...Object.values(s.clips).map((c) => c.seconds));
     audios = Object.entries(s.clips).map(([key, clip]) => {
       const sys = SYSTEMS[key];
-      const row = document.createElement("div");
+      const row = document.createElement("button");
+      row.type = "button";
       row.className = "player" + (key === "latest" ? " ours" : "");
-      const bars = clip.peaks.map((v) => `<i style="height:${Math.max(6, v)}%"></i>`).join("");
-      row.innerHTML = `<button type="button" class="play" aria-label="${t(sys.name)}">${ICONS}</button>
-        <div class="who"><b>${t(sys.name)}</b><small>${t(sys.sub)}</small></div>
-        <div class="wave-box"><div class="wf" style="width:${(100 * clip.seconds) / longest}%">${bars}</div></div>
-        <span class="len num">${clock(clip.seconds)}</span>`;
+      row.setAttribute("aria-label", `${t(sys.name)}, ${t(sys.sub)}`);
+      row.innerHTML = `<span class="play" aria-hidden="true">${ICONS}</span>
+        <span class="who"><b>${t(sys.name)}</b><small>${t(sys.sub)}</small></span>
+        <span class="prog" aria-hidden="true"><i></i></span>`;
       const audio = new Audio(`/audio/${key}/${s.id}.m4a`);
       audio.preload = "none";
       solo(audio);
-      const wf = row.querySelector(".wf");
-      const cells = [...wf.children];
-      const paint = (frac) => cells.forEach((c, n) => c.classList.toggle("done", n < frac * cells.length));
+      const bar = row.querySelector(".prog i");
+      const paint = (frac) => { bar.style.width = (100 * Math.min(1, frac)).toFixed(1) + "%"; };
       audio.addEventListener("timeupdate", () => paint(audio.currentTime / (audio.duration || clip.seconds)));
       audio.addEventListener("play", () => row.classList.add("on"));
       audio.addEventListener("pause", () => row.classList.remove("on"));
       audio.addEventListener("ended", () => { row.classList.remove("on"); paint(0); });
-      const start = () => {
+      row.addEventListener("click", () => {
+        if (!audio.paused) { audio.pause(); return; }
         audios.forEach((a) => { if (a !== audio) { a.pause(); a.currentTime = 0; } });
-        document.querySelectorAll(".wf i.done").forEach((c) => { if (c.parentNode !== wf) c.classList.remove("done"); });
+        players.querySelectorAll(".prog i").forEach((n) => { if (n !== bar) n.style.width = "0"; });
         audio.play();
-      };
-      row.querySelector(".play").addEventListener("click", () => (audio.paused ? start() : audio.pause()));
-      wf.addEventListener("click", (e) => {
-        const box = wf.getBoundingClientRect();
-        const frac = (e.clientX - box.left) / box.width;
-        const seek = () => { audio.currentTime = frac * audio.duration; };
-        if (audio.readyState > 0) seek(); else audio.addEventListener("loadedmetadata", seek, { once: true });
-        start();
       });
       players.appendChild(row);
       return audio;

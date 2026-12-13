@@ -139,6 +139,8 @@ svg { display: block; }
 .hp .play svg { width: 22px; height: 22px; }
 .hp .i-pause, .hp.on .i-play { display: none; }
 .hp.on .i-pause { display: block; }
+.wf { display: flex; align-items: center; justify-content: space-between; gap: 2px; cursor: pointer; }
+.wf i { flex: 0 1 3px; min-width: 1px; border-radius: 2px; transition: background-color .15s; }
 .hp .wf { height: 40px; }
 .hp .wf i { background: color-mix(in srgb, var(--fg) 28%, transparent); }
 .hp .wf i.done, .hp .wf:hover i.done { background: var(--accent); }
@@ -210,37 +212,33 @@ svg { display: block; }
 /* ---------- 01 Listen ---------- */
 
 .listen { align-items: start; }
-#listen .sec-head { margin-bottom: 28px; }
-.listen { max-width: none; }
-.listen-intro { max-width: 40em; color: var(--fg-2); }
-.picks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
-.pick { padding: 9px 16px; border-radius: 99px; box-shadow: inset 0 0 0 1px var(--rule); font: 500 15px/1.4 var(--body); color: var(--fg-2); white-space: nowrap; transition: color .2s, background-color .2s, box-shadow .2s; }
-.pick:hover { color: var(--fg); box-shadow: inset 0 0 0 1px var(--fg-3); }
-.pick[aria-pressed="true"] { background: var(--fg); color: var(--bg); box-shadow: none; }
-.pick:focus-visible, .player .play:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-.stage { margin-top: 36px; }
-.say { font: 500 clamp(24px, 2.4vw, 32px)/1.7 "Kantumruy Pro", sans-serif; color: var(--fg); }
-.say-en { margin-top: 4px; font: 400 16px/1.6 var(--body); color: var(--fg-2); }
-.players { margin-top: 28px; border-top: 1px solid var(--rule); }
-.player { display: grid; grid-template-columns: 40px minmax(150px, 230px) minmax(0, 1fr) 40px; align-items: center; column-gap: 20px; padding: 16px 0; border-bottom: 1px solid var(--rule); }
-.player .play { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--fg-3); color: var(--fg); transition: background-color .25s, color .25s, box-shadow .25s; }
-.player .play:hover, .player.on .play { background: var(--fg); color: var(--bg); box-shadow: none; }
+#listen .sec-head { margin-bottom: 36px; }
+.picks { display: flex; flex-wrap: wrap; gap: 6px 28px; }
+.pick { padding: 6px 0; border-bottom: 2px solid transparent; font: 500 16px/1.4 var(--body); color: var(--fg-3); white-space: nowrap; transition: color .2s, border-color .2s; }
+.pick:hover { color: var(--fg); }
+.pick[aria-pressed="true"] { color: var(--fg); border-color: var(--accent); }
+.pick:focus-visible, .player:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.stage { margin-top: 40px; }
+.say { max-width: 30em; font: 500 clamp(26px, 2.6vw, 36px)/1.65 "Kantumruy Pro", sans-serif; color: var(--fg); }
+.say-en { margin-top: 6px; font: 400 16px/1.6 var(--body); color: var(--fg-3); }
+.players { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 40px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.player { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; align-items: center; padding: 22px 20px 24px; text-align: left; cursor: pointer; transition: background-color .2s; }
+.player + .player { border-left: 1px solid var(--rule); }
+.player:first-child { padding-left: 0; }
+.player:hover { background: color-mix(in srgb, var(--fg) 4%, transparent); }
+.player .play { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--fg-3); color: var(--fg); transition: background-color .2s, color .2s, box-shadow .2s; }
+.player:hover .play, .player.on .play { background: var(--fg); color: var(--bg); box-shadow: none; }
 .player.ours .play { box-shadow: none; background: var(--accent); color: var(--accent-ink); }
-.player .play svg { width: 14px; height: 14px; }
-.player .play .i-pause { display: none; }
-.player.on .play .i-play { display: none; }
+.player .play svg { width: 12px; height: 12px; }
+.player .play .i-pause, .player.on .play .i-play { display: none; }
 .player.on .play .i-pause { display: block; }
 .player .who b { display: block; font: 600 16px/1.35 var(--body); color: var(--fg); }
 .player.ours .who b { color: var(--accent); }
 .player .who small { display: block; margin-top: 2px; font: 400 13.5px/1.4 var(--body); color: var(--fg-3); }
-.wave-box { min-width: 0; }
-.wf { display: flex; align-items: center; justify-content: space-between; gap: 2px; height: 36px; cursor: pointer; }
-.wf i { flex: 0 1 3px; min-width: 1px; border-radius: 2px; background: color-mix(in srgb, var(--fg) 26%, transparent); transition: background-color .15s; }
-.wf:hover i { background: color-mix(in srgb, var(--fg) 40%, transparent); }
-.wf i.done, .wf:hover i.done { background: var(--fg); }
-.player.ours .wf i { background: color-mix(in srgb, var(--accent) 55%, transparent); }
-.player.ours .wf i.done { background: var(--accent); }
-.player .len { text-align: right; font: 500 14px/1 "Mona Sans"; color: var(--fg-3); font-variant-numeric: tabular-nums; }
+.player .prog { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; }
+.player:first-child .prog { left: 0; }
+.player .prog i { display: block; height: 100%; width: 0; background: var(--fg); }
+.player.ours .prog i { background: var(--accent); }
 .stage-note { margin-top: 16px; font: 400 14px/1.6 var(--body); color: var(--fg-3); max-width: 46em; }
 
 /* ---------- 02 Results ---------- */
@@ -413,15 +411,13 @@ tr.ours .hbar span i { background: var(--accent); }
 
   /* Listen: sentence choices become one scrollable row of chips */
   .say { font-size: 22px; }
-  .picks { flex-wrap: nowrap; overflow-x: auto; margin: 22px calc(-1 * var(--pad)) 0; padding: 2px var(--pad) 8px; scrollbar-width: none; }
+  .picks { flex-wrap: nowrap; overflow-x: auto; gap: 22px; margin: 0 calc(-1 * var(--pad)); padding: 0 var(--pad); scrollbar-width: none; }
   .picks::-webkit-scrollbar { display: none; }
-  .stage { margin-top: 24px; }
-  .players { margin-top: 20px; }
-  .player { grid-template-columns: 44px minmax(0, 1fr); row-gap: 10px; column-gap: 14px; padding: 14px 0; }
-  .player .play { width: 44px; height: 44px; }
-  .player .wave-box { grid-column: 1 / -1; grid-row: 2; }
-  .player .wf { height: 40px; }
-  .player .len { display: none; }
+  .stage { margin-top: 28px; }
+  .players { grid-template-columns: 1fr 1fr; margin-top: 28px; }
+  .player { padding: 18px 14px 20px; }
+  .player:nth-child(odd) { padding-left: 0; border-left: 0; }
+  .player:nth-child(n+3) { border-top: 1px solid var(--rule); }
 
   /* Results: one compact card per model, numbers side by side */
   .rtable thead { display: none; }
