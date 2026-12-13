@@ -80,6 +80,14 @@ class Voice:
         model.inference_noise_scale_dp = 0.0
         self.sr = self.synth.output_sample_rate
         self.lock = threading.Lock()
+        self.last = 0.0
+
+    def keep_warm(self, every: float) -> None:
+        # Under training memory pressure an idle server gets paged out (first reply 1-3 s).
+        while True:
+            if time.time() - self.last >= every:
+                self.wav("បាទ")
+            time.sleep(every)
 
     def wav(self, text: str) -> bytes:
         gap = np.zeros(int(self.sr * PAUSE_S), dtype=np.float32)
@@ -113,6 +121,7 @@ class Voice:
                     )
                 pause = style.pause_after if style else PAUSE_S
                 parts += [wav, np.zeros(int(self.sr * pause), dtype=np.float32)]
+            self.last = time.time()
         buf = io.BytesIO()
         sf.write(
             buf, np.concatenate(parts or [gap]), self.sr, format="WAV", subtype="PCM_16"
@@ -122,10 +131,16 @@ class Voice:
 
 def handler(voice: Voice):
     class Handler(BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"
+        disable_nagle_algorithm = True
+
         def reply(self, code: int, body: bytes, kind: str) -> None:
             self.send_response(code)
             self.send_header("Content-Type", kind)
             self.send_header("Content-Length", str(len(body)))
+            if code >= 400:
+                # the request body may be unread: don't reuse this connection
+                self.send_header("Connection", "close")
             self.end_headers()
             self.wfile.write(body)
 
@@ -148,7 +163,7 @@ def handler(voice: Voice):
             t = time.time()
             body = voice.wav(text)
             print(
-                f"{len(text)} chars -> {len(body) / 2 / voice.sr:.1f}s audio in {time.time() - t:.2f}s",
+                f"{time.strftime('%m-%d %H:%M:%S')} {len(text)} chars -> {len(body) / 2 / voice.sr:.1f}s audio in {time.time() - t:.2f}s",
                 flush=True,
             )
             self.reply(200, body, "audio/wav")
@@ -167,7 +182,15 @@ def main() -> None:
     )
     ap.add_argument("--port", type=int, default=8765)
     ap.add_argument("--length-scale", type=float, default=1.05)
-    ap.add_argument("--threads", type=int, default=4)
+    ap.add_argument(
+        "--threads", type=int, default=1, help="1 is fastest when training uses the CPU"
+    )
+    ap.add_argument(
+        "--keep-warm",
+        type=float,
+        default=10,
+        help="seconds idle before a warm-up (0 = off)",
+    )
     ap.add_argument("--noise-scale", type=float, default=0.5)
     ap.add_argument(
         "--plain",
@@ -189,6 +212,10 @@ def main() -> None:
         args.styles,
         args.style_tag,
     )
+    if args.keep_warm:
+        threading.Thread(
+            target=voice.keep_warm, args=(args.keep_warm,), daemon=True
+        ).start()
     print(f"listening on {args.host}:{args.port}", flush=True)
     ThreadingHTTPServer((args.host, args.port), handler(voice)).serve_forever()
 
