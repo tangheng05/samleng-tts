@@ -61,6 +61,12 @@ def main() -> None:
         default=0,
         help="stop after N new clips (memory creeps up on MPS; jobs loop with --resume)",
     )
+    ap.add_argument(
+        "--cache-len",
+        type=int,
+        default=0,
+        help="shrink the 8192-step KV cache (~0.6 GB in float32); must fit prompt + sentence",
+    )
     ap.add_argument("--model", help="local model folder instead of the pinned VoxCPM2")
     args = ap.parse_args()
     hints = (
@@ -76,6 +82,11 @@ def main() -> None:
         device=device,
     )
     sr = model.tts_model.sample_rate
+    if args.cache_len:
+        for lm in (model.tts_model.base_lm, model.tts_model.residual_lm):
+            kv = lm.kv_cache.kv_cache
+            lm.setup_cache(1, args.cache_len, kv.device, kv.dtype)
+            del kv
 
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -135,6 +146,8 @@ def main() -> None:
             print(f"{it['id']}: {row['seconds']:.1f}s audio in {gen:.1f}s", flush=True)
             if device == "mps":
                 torch.mps.empty_cache()
+    if device == "mps":
+        print(f"mps_gb {torch.mps.driver_allocated_memory() / 1e9:.1f}", flush=True)
 
 
 if __name__ == "__main__":
