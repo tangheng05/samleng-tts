@@ -66,8 +66,10 @@ class Voice:
         styled: bool = True,
         styles: str | None = None,
         tag: str | None = None,
+        phrases: bool = False,
     ):
         self.styled = styled
+        self.phrases = phrases
         self.tag = tag
         self.styles = load_styles(styles) if styles else STYLES
         self.length_scale = length_scale
@@ -107,7 +109,10 @@ class Voice:
                 torch.manual_seed(0)
                 wav = self.synth.tts(
                     style_tag(
-                        respell(join_khmer_words(khmer_script(s)), RESPELL), self.tag
+                        respell(
+                            join_khmer_words(khmer_script(s), self.phrases), RESPELL
+                        ),
+                        self.tag,
                     ),
                     split_sentences=False,
                 )
@@ -215,6 +220,11 @@ def main() -> None:
     ap.add_argument(
         "--style-tag", help="style label the model was trained with: lively"
     )
+    ap.add_argument(
+        "--phrase-pauses",
+        action="store_true",
+        help="keep spaces that mark clauses (samleng.text.join_khmer_words)",
+    )
     args = ap.parse_args()
     voice = Voice(
         args.checkpoint,
@@ -225,6 +235,7 @@ def main() -> None:
         not args.plain,
         args.styles,
         args.style_tag,
+        args.phrase_pauses,
     )
     print(f"pinned {pin(voice.synth.tts_model)} MB of weights", flush=True)
     if args.keep_warm:

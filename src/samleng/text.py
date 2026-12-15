@@ -306,8 +306,41 @@ def khmer_script(text: str) -> str:
 _WORD_SPACE = re.compile(r"(?<=[\u1780-\u17d3\u17dd]) +(?=[\u1780-\u17d3\u17dd])")
 
 
-def join_khmer_words(text: str) -> str:
-    """Drop spaces between Khmer words: the student reads every space as a pause."""
+_KM_RUN = "[ក-៓៝]+"
+_SPACED = re.compile(f"{_KM_RUN}(?: +{_KM_RUN})+")
+_KM_LETTER = re.compile("[ក-៓៝]")
+# A space after a clause-final word and before a new clause start stays a pause (owner, 12-15).
+_CLAUSE_END = re.compile("(?:អី|ណា|ណាស់|ហើយ|សិន|ផង|៎)$")
+_CLAUSE_START = re.compile(
+    "(?:យើង|អ្នកគ្រូ|ខ្ញុំ|បើ(?!ក)|ប៉ុន្តែ|ដូច្នេះ|ព្រោះ|ឥឡូវ|តោះ|សូម|កុំ(?!ព្យូ)|អញ្ចឹង)"
+)
+PHRASE_MIN = 8
+
+
+def _keep_phrases(m: re.Match) -> str:
+    chunks = m[0].split()
+    sizes = [len(_KM_LETTER.findall(c)) for c in chunks]
+    if min(sizes) >= PHRASE_MIN:
+        return m[0]  # spaced by phrase, not by word
+    out = chunks[0]
+    for k in range(1, len(chunks)):
+        brk = (
+            _CLAUSE_END.search(chunks[k - 1])
+            and _CLAUSE_START.match(chunks[k])
+            and sum(sizes[k:]) >= PHRASE_MIN
+        )
+        out += (" " if brk else "") + chunks[k]
+    return out
+
+
+def join_khmer_words(text: str, phrases: bool = False) -> str:
+    """Drop spaces between Khmer words: the student reads every space as a pause.
+
+    With phrases, spaces that mark clauses stay: all of a run's spaces when every piece is
+    phrase-sized, else a space between a clause-final word and a new clause.
+    """
+    if phrases:
+        return _SPACED.sub(_keep_phrases, text)
     return _WORD_SPACE.sub("", text)
 
 

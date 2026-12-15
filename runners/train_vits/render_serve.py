@@ -22,6 +22,7 @@ def main() -> None:
     ap.add_argument(
         "--style-tag", help="style label the model was trained with: lively"
     )
+    ap.add_argument("--phrase-pauses", action="store_true")
     args = ap.parse_args()
     voice = Voice(
         args.checkpoint,
@@ -32,6 +33,7 @@ def main() -> None:
         args.styled,
         args.styles,
         args.style_tag,
+        args.phrase_pauses,
     )
     args.out.mkdir(parents=True, exist_ok=True)
     rows = Path(args.manifest).read_text(encoding="utf-8").splitlines()

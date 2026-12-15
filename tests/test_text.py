@@ -190,6 +190,17 @@ def test_join_khmer_words_keeps_breaks_after_punctuation():
     assert join_khmer_words("លេខ 5 និង ATM") == "លេខ 5 និង ATM"
 
 
+def test_join_khmer_words_can_keep_clause_spaces():
+    def j(t):
+        return join_khmer_words(t, phrases=True)
+
+    assert j("មិនទាន់ ត្រូវទេ កូន។") == "មិនទាន់ត្រូវទេកូន។"
+    assert j("បើកូននៅមានចម្ងល់ សួរមកអ្នកគ្រូបានណា។") == "បើកូននៅមានចម្ងល់ សួរមកអ្នកគ្រូបានណា។"
+    assert j("កុំ ពិបាក ចិត្ត អី យើង កែតម្រូវ ជាមួយគ្នា") == "កុំពិបាកចិត្តអី យើងកែតម្រូវជាមួយគ្នា"
+    assert j("ពិបាក អី បើក សៀវភៅ ទំព័រ ដប់") == "ពិបាកអីបើកសៀវភៅទំព័រដប់"
+    assert j("សួស្ដី ប្អូន! តើ អ្នកគ្រូអាចជួយអ្វីខ្លះ") == "សួស្ដីប្អូន! តើអ្នកគ្រូអាចជួយអ្វីខ្លះ"
+
+
 def test_lone_letters_in_khmer_are_spelled():
     from samleng.text import expand_acronyms
 
