@@ -65,6 +65,8 @@ TEXTS = {
     "v11": [("hard_v11", "distill_hard_v11.txt", "hard11")],
     # Words the live tutor says that our training text has (almost) never had (from prod transcripts).
     "v12": [("tutorwords_v12", "distill_tutorwords_v12.txt", "tw12")],
+    # Maths number drills the owner heard said badly: ពីរ, ដប់X/ម្ភៃX before បូក/ដក/ស្មើ.
+    "v13": [("numbers_v13", "distill_numbers_v13.txt", "num13")],
 }
 
 
