@@ -27,7 +27,7 @@ score_new() {
     nice -n 10 uv run python scripts/error_report.py $name --step $s
     (( both )) && nice -n 10 uv run python scripts/error_report.py ${name}_translit --step $s
     # Training keeps only its last 3 checkpoints; keep every scored one for the final pick.
-    mkdir -p outputs/train/keep/$name && cp -n $c outputs/train/keep/$name/
+    mkdir -p outputs/train/keep/$name && cp -cn $c outputs/train/keep/$name/
   done
 }
 
