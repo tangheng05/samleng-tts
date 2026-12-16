@@ -23,6 +23,11 @@ def main() -> None:
         "--style-tag", help="style label the model was trained with: lively"
     )
     ap.add_argument("--phrase-pauses", action="store_true")
+    ap.add_argument(
+        "--result-pauses",
+        action="store_true",
+        help="with --phrase-pauses: a breath before a worked result (ប្រាំ | បានកៅសិប)",
+    )
     args = ap.parse_args()
     voice = Voice(
         args.checkpoint,
@@ -34,6 +39,7 @@ def main() -> None:
         args.styles,
         args.style_tag,
         args.phrase_pauses,
+        args.result_pauses,
     )
     args.out.mkdir(parents=True, exist_ok=True)
     rows = Path(args.manifest).read_text(encoding="utf-8").splitlines()

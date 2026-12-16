@@ -315,9 +315,12 @@ _CLAUSE_START = re.compile(
     "(?:យើង|អ្នកគ្រូ|ខ្ញុំ|បើ(?!ក)|ប៉ុន្តែ|ដូច្នេះ|ព្រោះ|ឥឡូវ|តោះ|សូម|កុំ(?!ព្យូ)|អញ្ចឹង)"
 )
 PHRASE_MIN = 8
+# A worked result ("ប្រាំ | បានកៅសិប") gets a breath before it; a question (ស្មើប៉ុន្មាន) does not.
+_NUM_END = re.compile("(?<!\u17d2)(?:សូន្យ|មួយ|ពីរ|បី|បួន|ប្រាំ|ដប់|ម្ភៃ|សិប|រយ|ពាន់|ម៉ឺន|សែន|លាន)$")
+_RESULT = re.compile("(?:បាន|ស្មើ)(?!(?:នឹង)?ប៉ុន្មាន)")
 
 
-def _keep_phrases(m: re.Match) -> str:
+def _keep_phrases(m: re.Match, results: bool = False) -> str:
     chunks = m[0].split()
     sizes = [len(_KM_LETTER.findall(c)) for c in chunks]
     if min(sizes) >= PHRASE_MIN:
@@ -328,19 +331,25 @@ def _keep_phrases(m: re.Match) -> str:
             _CLAUSE_END.search(chunks[k - 1])
             and _CLAUSE_START.match(chunks[k])
             and sum(sizes[k:]) >= PHRASE_MIN
+        ) or (
+            results
+            and _NUM_END.search(chunks[k - 1])
+            and _RESULT.match(chunks[k])
+            and not (k + 1 < len(chunks) and chunks[k + 1].startswith("ប៉ុន្មាន"))
         )
         out += (" " if brk else "") + chunks[k]
     return out
 
 
-def join_khmer_words(text: str, phrases: bool = False) -> str:
+def join_khmer_words(text: str, phrases: bool = False, results: bool = False) -> str:
     """Drop spaces between Khmer words: the student reads every space as a pause.
 
     With phrases, spaces that mark clauses stay: all of a run's spaces when every piece is
-    phrase-sized, else a space between a clause-final word and a new clause.
+    phrase-sized, else a space between a clause-final word and a new clause. With results,
+    also a space between a number and the result it gives (បាន/ស្មើ + answer).
     """
     if phrases:
-        return _SPACED.sub(_keep_phrases, text)
+        return _SPACED.sub(lambda m: _keep_phrases(m, results), text)
     return _WORD_SPACE.sub("", text)
 
 

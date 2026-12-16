@@ -201,6 +201,19 @@ def test_join_khmer_words_can_keep_clause_spaces():
     assert j("សួស្ដី ប្អូន! តើ អ្នកគ្រូអាចជួយអ្វីខ្លះ") == "សួស្ដីប្អូន! តើអ្នកគ្រូអាចជួយអ្វីខ្លះ"
 
 
+def test_join_khmer_words_can_pause_before_a_result():
+    def j(t):
+        return join_khmer_words(t, phrases=True, results=True)
+
+    assert j("ដប់ប្រាំបី គុណនឹង ប្រាំ បានកៅសិប") == "ដប់ប្រាំបីគុណនឹងប្រាំ បានកៅសិប"
+    assert j("ពីរ បូក មួយ ស្មើ បី") == "ពីរបូកមួយ ស្មើបី"
+    assert j("ប្រាំ បូក ប្រាំបី ស្មើ ប៉ុន្មាន") == "ប្រាំបូកប្រាំបីស្មើប៉ុន្មាន"
+    assert j("ពីរ បូកនឹង ពីរ បានប៉ុន្មាន") == "ពីរបូកនឹងពីរបានប៉ុន្មាន"
+    assert j("កៅសិប ម្ភៃមួយ ស្មើនឹងប៉ុន្មាន") == "កៅសិបម្ភៃមួយស្មើនឹងប៉ុន្មាន"
+    assert j("មកដើម្បី បានធ្វើ") == "មកដើម្បីបានធ្វើ"
+    assert join_khmer_words("ប្រាំ បានកៅសិប", phrases=True) == "ប្រាំបានកៅសិប"
+
+
 def test_lone_letters_in_khmer_are_spelled():
     from samleng.text import expand_acronyms
 

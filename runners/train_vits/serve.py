@@ -67,9 +67,11 @@ class Voice:
         styles: str | None = None,
         tag: str | None = None,
         phrases: bool = False,
+        results: bool = False,
     ):
         self.styled = styled
         self.phrases = phrases
+        self.results = results
         self.tag = tag
         self.styles = load_styles(styles) if styles else STYLES
         self.length_scale = length_scale
@@ -110,7 +112,10 @@ class Voice:
                 wav = self.synth.tts(
                     style_tag(
                         respell(
-                            join_khmer_words(khmer_script(s), self.phrases), RESPELL
+                            join_khmer_words(
+                                khmer_script(s), self.phrases, self.results
+                            ),
+                            RESPELL,
                         ),
                         self.tag,
                     ),
@@ -225,6 +230,11 @@ def main() -> None:
         action="store_true",
         help="keep spaces that mark clauses (samleng.text.join_khmer_words)",
     )
+    ap.add_argument(
+        "--result-pauses",
+        action="store_true",
+        help="with --phrase-pauses: a breath before a worked result (ប្រាំ | បានកៅសិប)",
+    )
     args = ap.parse_args()
     voice = Voice(
         args.checkpoint,
@@ -236,6 +246,7 @@ def main() -> None:
         args.styles,
         args.style_tag,
         args.phrase_pauses,
+        args.result_pauses,
     )
     print(f"pinned {pin(voice.synth.tts_model)} MB of weights", flush=True)
     if args.keep_warm:
