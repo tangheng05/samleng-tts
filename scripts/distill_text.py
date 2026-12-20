@@ -69,6 +69,8 @@ TEXTS = {
     "v13": [("numbers_v13", "distill_numbers_v13.txt", "num13")],
     # Words common in real Khmer speech but still rare in ours (sentences by Gemini, owner-checked).
     "v14": [("rare_v14", "distill_rare_v14.txt", "rare14")],
+    # Grade 1-6 maths terms + words from real tutor calls, rare in our training text (Gemini, owner-checked).
+    "v15": [("maths_v15", "distill_maths_v15.txt", "maths15")],
 }
 
 
