@@ -8,6 +8,7 @@ import json
 import time
 from pathlib import Path
 
+from samleng.km_native import Native, api_key
 from samleng.paths import OUTPUT_DIR, ROOT
 from samleng.site_status import (
     base_scores,
@@ -54,8 +55,11 @@ def training_log(logs: Path, run: str) -> tuple[Path, dict] | tuple[None, None]:
     return None, None
 
 
-def activity(job: Path, info: dict) -> dict:
-    out = {"job": job.stem, "en": info.get("en"), "km": info.get("km")}
+def activity(job: Path, info: dict, native: Native) -> dict:
+    km = info.get("km")
+    if km and info.get("en"):
+        km = native({"text": info["en"]}, {"text": km})["text"]
+    out = {"job": job.stem, "en": info.get("en"), "km": km}
     if " " in info.get("progress", ""):
         pattern, total = info["progress"].rsplit(" ", 1)
         out |= {"done": len(list(ROOT.glob(pattern))), "total": int(total)}
@@ -75,7 +79,13 @@ def main() -> None:
         type=Path,
         default=Path.home() / "samleng-ops" / "voice_history.jsonl",
     )
+    ap.add_argument(
+        "--km-cache",
+        type=Path,
+        default=Path.home() / "samleng-ops" / "km_native_cache.json",
+    )
     args = ap.parse_args()
+    native = Native(args.km_cache, api_key(ROOT / ".env"))
     job = next(iter(sorted((args.jobs / "running").glob("*.sh"))), None)
     info = job_info(job.read_text(errors="replace")) if job else {}
     champ = OUTPUT_DIR / "train" / "champion.json"
@@ -89,13 +99,14 @@ def main() -> None:
         state=queue_state(args.jobs, job, info, log),
         run=run,
     )
-    status["activity"] = activity(job, info) if job else None
+    status["activity"] = activity(job, info, native) if job else None
     status["champion"] = champion_summary(state)
-    status["log"] = lab_log(
-        ROOT / "ops" / "site_log.jsonl",
-        new_best_entries(state, ROOT / "web" / "audio" / "log")
-        + voice_entries(args.voices, ROOT / "web" / "audio" / "log"),
+    auto = new_best_entries(state, ROOT / "web" / "audio" / "log") + voice_entries(
+        args.voices, ROOT / "web" / "audio" / "log"
     )
+    for e in auto:
+        e["km"] = native(e["en"], e["km"])
+    status["log"] = lab_log(ROOT / "ops" / "site_log.jsonl", auto)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     tmp = args.out.with_suffix(".tmp")
     tmp.write_text(json.dumps(status, ensure_ascii=False, indent=1), encoding="utf-8")

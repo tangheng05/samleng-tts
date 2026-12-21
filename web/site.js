@@ -230,6 +230,8 @@
     idle: { km: "កំពុងរង់ចាំការងារបន្ទាប់", en: "Waiting for the next job" },
     offline: { km: "មិនមានព័ត៌មានថ្មីៗ", en: "No recent update" },
   };
+  const KM_DIGITS = "០១២៣៤៥៦៧៨៩";
+  const kmDigits = (t) => t.replace(/\d/g, (x) => KM_DIGITS[x]);
   const fmt = (n) => n.toLocaleString("en-US");
   const ago = (iso) => {
     const min = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60000));
@@ -244,8 +246,12 @@
     const time = d.toLocaleTimeString("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit" });
     if (day(d) === day(new Date())) return time;
     const tomorrow = new Date(Date.now() + 864e5);
-    if (day(d) === day(tomorrow)) return km ? `ស្អែក ${time}` : `Tomorrow ${time}`;
-    return d.toLocaleDateString(km ? "km-KH" : "en-GB", { timeZone: TZ, day: "numeric", month: "short" }) + " " + time;
+    if (day(d) === day(tomorrow)) return km ? kmDigits(`ស្អែក ម៉ោង ${time}`) : `Tomorrow ${time}`;
+    if (km) {
+      const [, m, dd] = day(d).split("-").map(Number);
+      return kmDigits(`ថ្ងៃទី${dd} ខែ${MONTHS.km[m - 1]} ម៉ោង ${time}`);
+    }
+    return d.toLocaleDateString("en-GB", { timeZone: TZ, day: "numeric", month: "short" }) + " " + time;
   };
 
   const LABELS = { base: { km: "ចំណុចចាប់ផ្ដើម", en: "Where we started" }, teacher: { km: "គោលដៅ", en: "Target" }, step: { km: "ជំហាន", en: "step" } };
@@ -330,7 +336,10 @@
     en: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
     km: ["មករា", "កុម្ភៈ", "មីនា", "មេសា", "ឧសភា", "មិថុនា", "កក្កដា", "សីហា", "កញ្ញា", "តុលា", "វិច្ឆិកា", "ធ្នូ"],
   };
-  const day = (iso) => { const [y, m, d] = iso.split("-"); return `${d} ${MONTHS[km ? "km" : "en"][m - 1]} ${y}`; };
+  const day = (iso) => {
+    const [y, m, d] = iso.split("-").map(Number);
+    return km ? kmDigits(`ថ្ងៃទី${d} ខែ${MONTHS.km[m - 1]} ឆ្នាំ${y}`) : `${d} ${MONTHS.en[m - 1]} ${y}`;
+  };
   // Every entry with audio plays the same two sentences, so the progress can be heard.
   const LOG_CLIPS = [["pure-34", { en: "Proverb", km: "សុភាសិត" }], ["pure-01", { en: "Everyday", km: "ប្រយោគប្រចាំថ្ងៃ" }]];
   const logAudio = new Map();
@@ -399,13 +408,12 @@
 
   const put = (key, text) => document.querySelectorAll(`[data-live="${key}"]`).forEach((n) => { n.textContent = text; });
   // The "Samleng, latest" results row follows the current best model (bars are scaled to 12%).
-  const KM_DIGITS = "០១២៣៤៥៦៧៨៩";
   const drawChampion = (c) => {
     if (!c) return;
     put("champ-all", `${c.all.toFixed(1)}%`);
     if (c.mixed_unseen != null) put("champ-unseen", `${c.mixed_unseen.toFixed(1)}%`);
     const d = day(c.date);
-    put("champ-date", km ? d.replace(/\d/g, (x) => KM_DIGITS[x]) : d);
+    put("champ-date", d);
     document.querySelectorAll('[data-live="champ-bar"]').forEach((n) => n.style.setProperty("--v", (100 * c.all / 12).toFixed(1)));
   };
   // One bar for whatever runs now: sentences for recording and checks, steps for training.
