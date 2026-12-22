@@ -22,6 +22,7 @@ Sentences the teacher model reads aloud to make training audio, plus the word li
 | `distill_mixed_v6.txt` | 117 | English words the student misread, sentences starting with English, acronyms | written for this project |
 | `distill_words_v7.txt` | 388 | everyday words common in real Khmer speech transcripts but rare in our training text; no v6 control words | written for this project |
 | `distill_mixed_v16.txt` | 1,521 | 525 approved English words mixed into casual spoken Khmer, so 530 words now occur in 5+ sentences | written with Gemini 3.1 Pro for this project, 40 checked by a native speaker |
+| `distill_checksen_v17.txt` | 62 | scam-check helper: its name ឆែកសិន, KHQR, តំណ, ប្រយ័ត្ន, screenshot; `checksen_test.txt` (13) is kept for scoring | written for this project, reviewed with Gemini 3.1 Pro and 3.8 Flash |
 
 The v1 and v2 batches also read sentence text from [OpenSLR 42](https://openslr.org/42/) (CC-BY-SA-4.0), taken from the prepared corpus manifest rather than a file here. A native speaker spot-checked a sample of every hand-written and generated file before recording.
 

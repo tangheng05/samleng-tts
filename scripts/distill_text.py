@@ -73,6 +73,8 @@ TEXTS = {
     "v15": [("maths_v15", "distill_maths_v15.txt", "maths15")],
     # Approved English words people mix into spoken Khmer, brought to 5+ sentences each (Gemini, owner-checked).
     "v16": [("mixed_v16", "distill_mixed_v16.txt", "mix16")],
+    # Scam-check words the owner heard said badly: ឆែកសិន, KHQR, តំណ, ប្រយ័ត្ន (scored on checksen_test.txt).
+    "v17": [("checksen_v17", "distill_checksen_v17.txt", "cs17")],
 }
 
 
