@@ -138,7 +138,7 @@ def breaths(phrase: str) -> list[str]:
 def kind(phrase: str) -> str:
     core = phrase.strip(TRAILING).replace(" ", "")
     end = phrase.rstrip()[-1:] if phrase.rstrip() else ""
-    if end != "?" and COMFORT.search(core):
+    if COMFORT.search(core):
         return "comfort"
     trying = TRY.search(core) and not WH.search(core)
     reminder = end != "?" and core.endswith("ណា")

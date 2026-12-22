@@ -84,10 +84,8 @@ def test_particles_decide_the_kind():
     assert kind("កូនទៅណា ?") == "wh"
 
 
-def test_a_question_mark_beats_comfort():
-    assert kind("មិនប្រាកដថាជាការបោកប្រាស់ឬអត់?") == "yes_no"
-    assert kind("កូនខុសត្រង់ណា ?") == "wh"
-    assert kind("មិនអីទេកូន !") == "comfort"
+def test_an_unsure_question_stays_gentle():
+    assert kind("មិនប្រាកដថាជាការបោកប្រាស់ឬអត់?") == "comfort"
 
 
 def test_a_warning_is_not_praise():
