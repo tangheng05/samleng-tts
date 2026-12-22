@@ -231,3 +231,4 @@ def test_respell_uses_the_owner_list_after_joining():
     assert respell("ឯកសារ", table) == "ឯកសារ"
     assert respell("ឯការ", {"ការ": "X"}) == "ឯX"
     assert respell("ការិយាល័យ", {"ការ": "X"}) == "ការិយាល័យ"
+    assert respell("តំណនេះ តំណក់ តំណាង តំណមក", table) == "ដំណរនេះ តំណក់ តំណាង ដំណរមក"

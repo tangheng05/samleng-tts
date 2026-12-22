@@ -50,7 +50,7 @@ REQUEST_END = ("មើល", "មើល៍", "មើល៎", "ទៅ", "សិន
 REQUEST_START = ("តោះ", "សាក", "ចូរ", "កុំ")
 # Gentle correction or comfort (ខុសបន្តិចហើយកូន ។, ជិតត្រូវហើយ !, មិនអីទេ !).
 COMFORT = re.compile("^(?:មិន|គ្មាន|អូ ?ជិត|ជិត)|ខុស|មិនទាន់ត្រូវ")
-# A warning is not praise, however short (ប្រយ័ត្ន !).
+# The bare warning is not praise (ប្រយ័ត្ន !).
 WARNING = "ប្រយ័ត្ន"
 # "try to ..." anywhere in the phrase (ប្អូនសាកអាន…), as whole verbs: សាក alone also starts សាកល.
 TRY = re.compile("សាក(?:គិត|អាន|មើល|បូក|ដក|គុណ|ចែក|ធ្វើ|រាប់|និយាយ|សរសេរ|ស្ដាប់)")
@@ -154,7 +154,7 @@ def kind(phrase: str) -> str:
             return "yes_no"
         # ចុះ … វិញ ? ("and what about …?") asks for an answer, like ប៉ុន្មាន.
         return "wh" if WH.search(core) or core.startswith("ចុះ") else "yes_no"
-    if core.startswith(WARNING):
+    if core == WARNING:
         return "statement"
     praise = core.startswith(PRAISE_START) or any(w in core for w in PRAISE_WORD)
     if end == "!":

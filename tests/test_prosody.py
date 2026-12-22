@@ -92,7 +92,7 @@ def test_a_question_mark_beats_comfort():
 
 def test_a_warning_is_not_praise():
     assert kind("ប្រយ័ត្ន !") == "statement"
-    assert kind("ប្រយ័ត្នណា៎ !") == "encourage"
+    assert kind("ប្រយ័ត្នគេបោកប្រាស់ !") == "praise"
 
 
 def test_breaths_inside_long_sentences():
