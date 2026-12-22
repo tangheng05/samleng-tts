@@ -72,8 +72,8 @@ def unsegment(text: str) -> str:
 _EN_WORD = re.compile(r"[A-Za-z][A-Za-z'-]*[A-Za-z]|[A-Za-z]")
 
 
-def english_words(text: str) -> set[str]:
-    return {w.lower() for w in _EN_WORD.findall(text)}
+def english_words(text: str, keep_case: bool = False) -> set[str]:
+    return {w if keep_case else w.lower() for w in _EN_WORD.findall(text)}
 
 
 def mixed_split(items, seed: int = 0) -> dict:

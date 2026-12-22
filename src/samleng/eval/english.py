@@ -21,7 +21,9 @@ def english_wer(reference: str | list[str], hypothesis: str | list[str]) -> floa
     return jiwer.wer([_normalize(r) for r in refs], [_normalize(h) for h in hyps])
 
 
-def transcribe_english(paths: list[str | Path]) -> list[str]:
+def transcribe_english(
+    paths: list[str | Path], max_new_tokens: int | None = None
+) -> list[str]:
     import torch
     from transformers import pipeline
 
@@ -33,5 +35,8 @@ def transcribe_english(paths: list[str | Path]) -> list[str]:
         device=device,
         dtype=torch.float16 if device == "mps" else torch.float32,
     )
-    out = asr([str(p) for p in paths], generate_kwargs={"language": "en"}, batch_size=8)
+    options = {"language": "en"}
+    if max_new_tokens:  # on unclear speech Whisper repeats itself up to its limit
+        options["max_new_tokens"] = max_new_tokens
+    out = asr([str(p) for p in paths], generate_kwargs=options, batch_size=8)
     return [o["text"].strip() for o in out]
