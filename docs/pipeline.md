@@ -103,6 +103,7 @@ Ratings are blind: clips get opaque ids and a per-rater order. Scores are averag
 | `wiki_text.py`, `tutor_text.py` | Collect Khmer Wikipedia sentences; generate maths and word-drill sentences |
 | `distill_prepare.py` | Prepare, check and retry teacher clips |
 | `train_manifest.py` | Join checked batches into one training manifest |
+| `best_takes.py` | Keep only the best takes of a training manifest |
 | `prepare_data.py` | Clean a real-speech corpus (OpenSLR 42) with an ASR round trip |
 | `mos.py`, `ab.py` | Serve blind rating pages and report statistics |
 | `validate_metrics.py` | Correlate automatic metrics with human ratings |

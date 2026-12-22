@@ -3,6 +3,7 @@ import numpy as np
 from samleng.data import (
     TARGET_SR,
     LeakCheck,
+    best_takes,
     distill_problems,
     distill_reject,
     ear_rejected,
@@ -99,7 +100,7 @@ def test_distill_problems_flags_held_out_words_even_inside_longer_words():
 
 
 def test_distill_reject_checks_voice_then_misreads_then_speed():
-    ok = {"source": "openslr42", "spk": 0.97, "cer": 0.05, "cps": 12.0}
+    ok = {"source": "openslr42", "text": "ក", "spk": 0.97, "cer": 0.05, "cps": 12.0}
     rate = (9.0, 16.0)
     assert distill_reject(ok, rate) is None
     assert distill_reject(ok | {"spk": 0.85}, rate) == "voice"
@@ -210,3 +211,23 @@ def test_pick_take_wants_the_slowest_take_that_is_read_well():
 def test_ear_rejected_reads_ids_and_single_takes():
     lines = ["# note", "", "short5-042 bad", "v5m/num5-261 take 2 is good"]
     assert ear_rejected(lines) == {"short5-042", "v5m/num5-261"}
+
+
+def test_distill_reject_is_looser_for_english_words_in_any_batch():
+    row = {"source": "checksen_v17", "spk": 0.97, "cer": 0.45, "cps": 12}
+    assert distill_reject(row | {"text": "សូមថត screenshot ទុកសិន ។"}, (9, 18)) is None
+    assert distill_reject(row | {"text": "សូមថតទុកសិន ។"}, (9, 18)) == "misread"
+
+
+def test_best_takes_keeps_clean_takes_and_the_best_of_every_text():
+    rows = [
+        {"text": "ក", "audio": "1", "cer": 0.0},
+        {"text": "ក", "audio": "2", "cer": 0.04},
+        {"text": "ក", "audio": "3", "cer": 0.2},
+        {"text": "ខ", "audio": "4", "cer": 0.3},
+        {"text": "ខ", "audio": "5", "cer": 0.2},
+        {"text": "ថត slide", "audio": "6", "cer": 0.5},
+        {"text": "ថត ស្លាយ", "audio": "6", "cer": 0.5},
+        {"text": "ថត slide", "audio": "7", "cer": 0.4},
+    ]
+    assert [r["audio"] for r in best_takes(rows)] == ["1", "2", "5", "6", "6", "7"]

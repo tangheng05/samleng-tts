@@ -164,7 +164,8 @@ def distill_reject(
     """
     if row["spk"] < min_spk:
         return "voice"
-    limit = max_cer_mixed if row["source"].startswith("mixed") else max_cer
+    mixed = row["source"].startswith("mixed") or english_words(row["text"])
+    limit = max_cer_mixed if mixed else max_cer
     if row["cer"] > limit:
         return "misread"
     if "asr" in row and number_misheard(row["text"], row["asr"]):
@@ -199,6 +200,22 @@ def pick_take(
     return min(
         (r for r in kept.values() if r["cer"] <= best + margin), key=lambda r: r["cps"]
     )
+
+
+def best_takes(rows: list[dict], max_cer: float = 0.05) -> list[dict]:
+    """Drop the Khmer takes heard with errors, but keep the best take of every text.
+
+    Clips with English stay whole: the ASR's spelling of English says little about the take.
+    """
+    mixed = {r["audio"] for r in rows if english_words(r["text"])}
+    best: dict[str, float] = {}
+    for r in rows:
+        best[r["text"]] = min(r["cer"], best.get(r["text"], r["cer"]))
+    return [
+        r
+        for r in rows
+        if r["audio"] in mixed or r["cer"] <= max(max_cer, best[r["text"]])
+    ]
 
 
 def both_scripts(row: dict, words: dict[str, str]) -> list[dict]:
