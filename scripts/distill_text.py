@@ -71,6 +71,8 @@ TEXTS = {
     "v14": [("rare_v14", "distill_rare_v14.txt", "rare14")],
     # Grade 1-6 maths terms + words from real tutor calls, rare in our training text (Gemini, owner-checked).
     "v15": [("maths_v15", "distill_maths_v15.txt", "maths15")],
+    # Approved English words people mix into spoken Khmer, brought to 5+ sentences each (Gemini, owner-checked).
+    "v16": [("mixed_v16", "distill_mixed_v16.txt", "mix16")],
 }
 
 
