@@ -75,6 +75,8 @@ TEXTS = {
     "v16": [("mixed_v16", "distill_mixed_v16.txt", "mix16")],
     # Scam-check words the owner heard said badly: ឆែកសិន, KHQR, តំណ, ប្រយ័ត្ន (scored on checksen_test.txt).
     "v17": [("checksen_v17", "distill_checksen_v17.txt", "cs17")],
+    # Everyday storytelling as people speak it, the register the owner found least native.
+    "v18": [("story_v18", "distill_story_v18.txt", "st18")],
 }
 
 
