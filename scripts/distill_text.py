@@ -77,6 +77,8 @@ TEXTS = {
     "v17": [("checksen_v17", "distill_checksen_v17.txt", "cs17")],
     # Everyday storytelling as people speak it, the register the owner found least native.
     "v18": [("story_v18", "distill_story_v18.txt", "st18")],
+    # More everyday speech, with KHQR, screenshot, ឯកសារ and មូលហេតុ, which the owner heard said badly.
+    "v19": [("everyday_v19", "distill_everyday_v19.txt", "ev19")],
 }
 
 
