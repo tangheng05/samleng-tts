@@ -79,6 +79,8 @@ TEXTS = {
     "v18": [("story_v18", "distill_story_v18.txt", "st18")],
     # More everyday speech, with KHQR, screenshot, ឯកសារ and មូលហេតុ, which the owner heard said badly.
     "v19": [("everyday_v19", "distill_everyday_v19.txt", "ev19")],
+    # Words the voice says badly and our text rarely has: សម័ង្ស, សមមូល, ពហុកោណ, ផលចែក, គូសរង្វង់, ប្រាក់អាប់, nice.
+    "v20": [("words_v20", "distill_words_v20.txt", "wd20")],
 }
 
 

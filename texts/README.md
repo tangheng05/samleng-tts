@@ -25,6 +25,7 @@ Sentences the teacher model reads aloud to make training audio, plus the word li
 | `distill_checksen_v17.txt` | 97 | scam-check helper: its name ឆែកសិន, KHQR, តំណ, ប្រយ័ត្ន, screenshot, ភ្លាមៗ, មូលហេតុ, ឯកសារ, OTP, ណូអែល, កាដូ; `checksen_test.txt` (19) is kept for scoring | written for this project, reviewed with Gemini 3.1 Pro and 3.8 Flash |
 | `distill_story_v18.txt` | 566 | everyday storytelling as people speak it: reactions, quoted speech, advice, small stories; the English word forward | written with Gemini 3.1 Pro for this project, reviewed with Gemini 3.8 Flash |
 | `distill_everyday_v19.txt` | 557 | more everyday spoken lines on 14 new topics, some with KHQR, screenshot, ឯកសារ or មូលហេតុ | written with Gemini 3.1 Pro for this project, reviewed with Gemini 3.8 Flash |
+| `distill_words_v20.txt` | 160 | tutor and everyday lines for 7 words the voice says badly: សម័ង្ស, សមមូល, ពហុកោណ, ផលចែក, គូសរង្វង់, ប្រាក់អាប់, nice | written with Gemini 3.1 Pro for this project, reviewed with Gemini 3.8 Flash |
 
 The v1 and v2 batches also read sentence text from [OpenSLR 42](https://openslr.org/42/) (CC-BY-SA-4.0), taken from the prepared corpus manifest rather than a file here. A native speaker spot-checked a sample of every hand-written and generated file before recording.
 
