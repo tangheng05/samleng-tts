@@ -3,7 +3,8 @@
 uv run python scripts/add_takes.py BASE.jsonl v16g v16h v17g --out outputs/train/<run>/manifest.jsonl
 
 Where a batch has english.jsonl (scripts/english_takes.py), a take is left out when one of its
-English words was not heard. --skip-words leaves out words the teacher says badly.
+English words was not heard. --skip-words leaves out words the teacher says badly, --skip-takes
+single takes (a file with one "<batch>/<id>" per line).
 """
 
 import argparse
@@ -11,7 +12,7 @@ import json
 from collections import Counter
 from pathlib import Path
 
-from samleng.data import english_words, training_rows
+from samleng.data import ear_rejected, english_words, training_rows
 from samleng.eval.english_sounds import HEARD_BELOW
 from samleng.paths import OUTPUT_DIR, ROOT
 from samleng.prosody import style_tag
@@ -31,7 +32,11 @@ def main() -> None:
     ap.add_argument("batches", nargs="+")
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--skip-words", nargs="*", default=[])
+    ap.add_argument("--skip-takes", type=Path)
     args = ap.parse_args()
+    skip = set()
+    if args.skip_takes:
+        skip = ear_rejected(args.skip_takes.read_text("utf-8").splitlines())
 
     split = json.loads(
         (ROOT / "bench" / "khmertts_bench_v1_mixed_split.json").read_text()
@@ -44,6 +49,9 @@ def main() -> None:
         for r in read_jsonl(folder / "manifest.jsonl"):
             if r["id"] in bad and "reject" not in r:
                 skipped["not heard"] += 1
+                continue
+            if f"{batch}/{r['id']}" in skip:
+                skipped["take"] += 1
                 continue
             if english_words(r["text"]) & set(args.skip_words):
                 skipped["word"] += 1
@@ -61,7 +69,7 @@ def main() -> None:
     write_jsonl(args.out, rows)
     print(
         f"{len(rows)} rows, {len(new)} new from {len({r['audio'] for r in new})} clips, "
-        f"checks left out {dict(dropped)}, English left out {dict(skipped)}"
+        f"checks left out {dict(dropped)}, skipped {dict(skipped)}"
     )
 
 
