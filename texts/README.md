@@ -28,6 +28,8 @@ Sentences the teacher model reads aloud to make training audio, plus the word li
 | `distill_words_v20.txt` | 160 | tutor and everyday lines for 7 words the voice says badly: សម័ង្ស, សមមូល, ពហុកោណ, ផលចែក, គូសរង្វង់, ប្រាក់អាប់, nice | written with Gemini 3.1 Pro for this project, reviewed with Gemini 3.8 Flash |
 | `distill_unseen_v21.txt` | 748 | 215 common spoken Khmer words that were in fewer than 5 of our training sentences | written with Gemini 3.1 Pro for this project, reviewed with Gemini 3.8 Flash |
 | `distill_mixed_v21.txt` | 630 | 188 everyday English words new to our training text, inside casual spoken Khmer | written with Gemini 3.1 Pro for this project, reviewed with Gemini 3.8 Flash |
+| `distill_unseen_v22.txt` | 765 | the next 217 such Khmer words | written with Gemini 3.1 Pro for this project, reviewed with Gemini 3.8 Flash |
+| `distill_mixed_v22.txt` | 515 | 159 more everyday English words new to our training text | written with Gemini 3.1 Pro for this project, reviewed with Gemini 3.8 Flash |
 
 The v1 and v2 batches also read sentence text from [OpenSLR 42](https://openslr.org/42/) (CC-BY-SA-4.0), taken from the prepared corpus manifest rather than a file here. A native speaker spot-checked a sample of every hand-written and generated file before recording.
 
