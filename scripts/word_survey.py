@@ -6,6 +6,7 @@ uv run python scripts/word_survey.py report teacher live v37 [--out FILE.md]
 pick: held-out real speech sentences (NXKMER text, CC-BY-4.0) that cover common Khmer words, plus
 trained mixed sentences that cover English words. report: reads outputs/survey/<system>/*.wav.
 A Khmer word is weak where the recognizer hears it in the teacher's clip and not in ours.
+--dir points report at another folder; rows with a "word" are scored on that word only.
 """
 
 import argparse
@@ -109,9 +110,9 @@ def pick(args) -> None:
     )
 
 
-def listen(system: str, items: list[dict]) -> dict[str, dict]:
+def listen(system: str, items: list[dict], root: Path = SURVEY) -> dict[str, dict]:
     """Khmer transcript, and for mixed sentences what the two English listeners heard. Cached."""
-    d = SURVEY / system
+    d = root / system
     clips = [
         {"id": r["id"], "audio": str((d / f"{r['id']}.wav").resolve())} for r in items
     ]
@@ -150,13 +151,15 @@ def hits(items: list[dict], heard: dict[str, dict]) -> dict[tuple[str, str], boo
     """(sentence id, word) -> heard right."""
     out = {}
     for r in items:
-        h = heard[r["id"]]
+        h, only = heard[r["id"]], r.get("word")
         if r["id"].startswith("km-"):
-            for w in km_words(r["text"]):
+            for w in {only} if only else km_words(r["text"]):
                 if (ok := word_read(r["text"], h["asr"], w)) is not None:
                     out[r["id"], w] = ok
         else:
             for w in english_words(r["text"], keep_case=True):
+                if only and w.lower() != only.lower():
+                    continue
                 if not word_phones(w):  # not in CMUdict (vlog, emoji)
                     continue
                 out[r["id"], w] = (
@@ -166,8 +169,10 @@ def hits(items: list[dict], heard: dict[str, dict]) -> dict[tuple[str, str], boo
 
 
 def report(args) -> None:
-    items = read_jsonl(SURVEY / "tts_in.jsonl")
-    df = pd.DataFrame({s: hits(items, listen(s, items)) for s in args.systems})
+    items = read_jsonl(args.dir / "tts_in.jsonl")
+    df = pd.DataFrame(
+        {s: hits(items, listen(s, items, args.dir)) for s in args.systems}
+    )
     teacher, *ours = args.systems
     df.index.names = ["id", "word"]
     df = df.reset_index()
@@ -189,8 +194,8 @@ def report(args) -> None:
         + weak.round(2).to_markdown(index=False)
         + "\n"
     )
-    df.to_csv(SURVEY / "words.csv", index=False)
-    args.out.write_text(text, encoding="utf-8")
+    df.to_csv(args.dir / "words.csv", index=False)
+    (args.out or args.dir / "report.md").write_text(text, encoding="utf-8")
     print(text[:3000])
 
 
@@ -206,7 +211,8 @@ def main() -> None:
     p.set_defaults(func=pick)
     p = sub.add_parser("report")
     p.add_argument("systems", nargs="+", help="teacher first, newest model last")
-    p.add_argument("--out", type=Path, default=SURVEY / "report.md")
+    p.add_argument("--dir", type=Path, default=SURVEY)
+    p.add_argument("--out", type=Path, help="default: report.md in --dir")
     p.set_defaults(func=report)
     args = ap.parse_args()
     args.func(args)

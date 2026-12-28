@@ -21,3 +21,12 @@ def test_hits_skip_english_words_without_a_pronunciation():
     items = [{"id": "en-0", "text": "មើល vlog និង file ។"}]
     heard = {"en-0": {"asr": "", "said": "", "sounds": ""}}
     assert [w for _, w in hits(items, heard)] == ["file"]
+
+
+def test_hits_on_one_word_only():
+    items = [
+        {"id": "km-0", "text": "មេឃល្អ។", "word": "ល្អ"},
+        {"id": "en-0", "text": "File នៅ phone ។", "word": "file"},
+    ]
+    heard = {i: {"asr": "ល្អ", "said": "", "sounds": ""} for i in ("km-0", "en-0")}
+    assert [w for _, w in hits(items, heard)] == ["ល្អ", "File"]
