@@ -86,10 +86,14 @@ TEXTS = {
         ("unseen_v21", "distill_unseen_v21.txt", "un21"),
         ("mixed_v21", "distill_mixed_v21.txt", "mix21"),
     ],
-    # The next words of the same lists.
+    # The rest of the same lists.
     "v22": [
         ("unseen_v22", "distill_unseen_v22.txt", "un22"),
         ("mixed_v22", "distill_mixed_v22.txt", "mix22"),
+    ],
+    "v23": [
+        ("unseen_v23", "distill_unseen_v23.txt", "un23"),
+        ("mixed_v23", "distill_mixed_v23.txt", "mix23"),
     ],
 }
 
