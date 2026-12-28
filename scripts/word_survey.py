@@ -20,7 +20,13 @@ import pandas as pd
 from samleng.bench import load_bench
 from samleng.data import LeakCheck, english_words
 from samleng.eval.cer import normalize_khmer
-from samleng.eval.english_sounds import HEARD_BELOW, luck, phone_classes, text_classes
+from samleng.eval.english_sounds import (
+    HEARD_BELOW,
+    luck,
+    phone_classes,
+    text_classes,
+    word_phones,
+)
 from samleng.eval.errors import word_read
 from samleng.paths import OUTPUT_DIR, ROOT
 from samleng.runners import read_jsonl, run, write_jsonl
@@ -151,6 +157,8 @@ def hits(items: list[dict], heard: dict[str, dict]) -> dict[tuple[str, str], boo
                     out[r["id"], w] = ok
         else:
             for w in english_words(r["text"], keep_case=True):
+                if not word_phones(w):  # not in CMUdict (vlog, emoji)
+                    continue
                 out[r["id"], w] = (
                     min(luck(w, h["said"]), luck(w, h["sounds"])) < HEARD_BELOW
                 )

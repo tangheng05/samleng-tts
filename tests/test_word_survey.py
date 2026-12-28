@@ -15,3 +15,9 @@ def test_hits_per_khmer_word():
     items = [{"id": "km-0", "text": "មេឃល្អ។"}]
     heard = {"km-0": {"asr": "នេះល្អ", "said": None, "sounds": None}}
     assert hits(items, heard) == {("km-0", "មេឃ"): False, ("km-0", "ល្អ"): True}
+
+
+def test_hits_skip_english_words_without_a_pronunciation():
+    items = [{"id": "en-0", "text": "មើល vlog និង file ។"}]
+    heard = {"en-0": {"asr": "", "said": "", "sounds": ""}}
+    assert [w for _, w in hits(items, heard)] == ["file"]
