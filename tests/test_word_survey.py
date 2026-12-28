@@ -1,0 +1,17 @@
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+from word_survey import cover, hits
+
+
+def test_cover_stops_when_every_word_has_enough_sentences():
+    sentences = {"aa": {"x", "y"}, "bb": {"x"}, "cc": {"y"}, "dd": {"x", "y"}}
+    assert sorted(cover(sentences, 2, 10)) == ["aa", "dd"]
+    assert len(cover(sentences, 2, 1)) == 1
+
+
+def test_hits_per_khmer_word():
+    items = [{"id": "km-0", "text": "មេឃល្អ។"}]
+    heard = {"km-0": {"asr": "នេះល្អ", "said": None, "sounds": None}}
+    assert hits(items, heard) == {("km-0", "មេឃ"): False, ("km-0", "ល្អ"): True}
