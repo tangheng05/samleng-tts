@@ -81,6 +81,11 @@ TEXTS = {
     "v19": [("everyday_v19", "distill_everyday_v19.txt", "ev19")],
     # Words the voice says badly and our text rarely has: សម័ង្ស, សមមូល, ពហុកោណ, ផលចែក, គូសរង្វង់, ប្រាក់អាប់, nice.
     "v20": [("words_v20", "distill_words_v20.txt", "wd20")],
+    # Common words our text (almost) never had: Khmer from real speech, and English people mix in.
+    "v21": [
+        ("unseen_v21", "distill_unseen_v21.txt", "un21"),
+        ("mixed_v21", "distill_mixed_v21.txt", "mix21"),
+    ],
 }
 
 
